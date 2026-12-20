@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 //import { Link } from 'react-router-dom';
 // import { Bell } from "react-bootstrap-icons";
 
@@ -27,6 +28,8 @@ import {
 import userimg from "../../../assets/images/users/user.jpg";
 
 const Header = (props) => {
+  const navigate = useNavigate();
+  const go = (path) => () => { handleClose(); handleClose4(); navigate(path); };
   const [anchorEl, setAnchorEl] = React.useState(null);
 
    // Sample notification data
@@ -180,14 +183,14 @@ const Header = (props) => {
       >
         <Divider />
         {notificationsData.map((notif) => (
-          <MenuItem key={notif.id} onClick={handleClose} sx={{ display: "flex", flexDirection: "column", alignItems: "start" }}>
+          <MenuItem key={notif.id} onClick={go("/popular")} sx={{ display: "flex", flexDirection: "column", alignItems: "start" }}>
             <Typography variant="body1" fontWeight="bold">{notif.title}</Typography>
             <Typography variant="body2" color="textSecondary">{notif.description}</Typography>
             <Typography variant="caption" color="gray" sx={{ marginLeft: "auto" }}>{notif.time}</Typography>
           </MenuItem>
         ))}
         <Divider />
-        <MenuItem onClick={handleClose} sx={{ justifyContent: "center" }}>
+        <MenuItem onClick={go("/all")} sx={{ justifyContent: "center" }}>
           <Typography variant="body2" color="primary">View all notifications</Typography>
         </MenuItem>
       </Menu>
@@ -244,21 +247,21 @@ const Header = (props) => {
             },
           }}
         >
-          <MenuItem onClick={handleClose4}>Browse events</MenuItem>
-          <MenuItem onClick={handleClose4}>Manage my events</MenuItem>
+          <MenuItem onClick={go("/explore")}>Browse events</MenuItem>
+          <MenuItem onClick={go("/create-feed")}>Manage my events</MenuItem>
           <Divider />
-          <MenuItem onClick={handleClose4}>Tickets (0)</MenuItem>
-          <MenuItem onClick={handleClose4}>Liked</MenuItem>
-          <MenuItem onClick={handleClose4}>Following</MenuItem>
-          <MenuItem onClick={handleClose4}>Interests</MenuItem>
+          <MenuItem onClick={go("/popular")}>Tickets (0)</MenuItem>
+          <MenuItem onClick={go("/best-of-reddit")}>Liked</MenuItem>
+          <MenuItem onClick={go("/communities")}>Following</MenuItem>
+          <MenuItem onClick={go("/explore")}>Interests</MenuItem>
           <Divider />
-          <MenuItem onClick={handleClose4}>
+          <MenuItem onClick={go("/privacy")}>
             <ListItemIcon>
               <SettingsOutlinedIcon fontSize="small" />
             </ListItemIcon>
             Account settings
           </MenuItem>
-          <MenuItem onClick={handleClose4}>
+          <MenuItem onClick={go("/home")}>
             <ListItemIcon>
               <LogoutOutlinedIcon fontSize="small" />
             </ListItemIcon>

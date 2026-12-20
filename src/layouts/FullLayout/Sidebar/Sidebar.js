@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { useLocation } from "react-router";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   Box,
   Drawer,
@@ -19,7 +18,13 @@ import Menuitems from "./data"; // Ensure it contains children if needed
 const Sidebar = (props) => {
   const { pathname } = useLocation();
   const lgUp = useMediaQuery((theme) => theme.breakpoints.up("lg"));
-  const [openSubmenus, setOpenSubmenus] = useState({});
+  const [openSubmenus, setOpenSubmenus] = useState(() => {
+    const initial = {};
+    Menuitems.forEach((item, i) => {
+      if (item.children && item.children.some((c) => c.href === pathname)) initial[i] = true;
+    });
+    return initial;
+  });
 
   const handleToggle = (index) => {
     setOpenSubmenus((prevState) => ({
@@ -44,7 +49,7 @@ const Sidebar = (props) => {
               component={item.children ? "div" : NavLink}
               to={!item.children ? item.href : undefined}
               selected={pathname === item.href}
-              onClick={() => item.children && handleToggle(index)}
+              onClick={() => { if (item.children) handleToggle(index); else if (props.onSidebarClose) props.onSidebarClose(); }}
               sx={{
                 mb: 1,
                 ...(pathname === item.href && {
@@ -71,6 +76,7 @@ const Sidebar = (props) => {
                       component={NavLink}
                       to={child.href}
                       selected={pathname === child.href}
+                      onClick={() => props.onSidebarClose && props.onSidebarClose()}
                       sx={{
                         mb: 1,
                         ...(pathname === child.href && {

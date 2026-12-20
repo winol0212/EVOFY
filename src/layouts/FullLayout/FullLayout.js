@@ -1,11 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import {
   experimentalStyled,
   useMediaQuery,
   Container,
   Box,
 } from "@mui/material";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import Spinner from "../../views/Spinner/Spinner";
 import Header from "./Header/Header";
 import Sidebar from "./Sidebar/Sidebar";
 import Footer from "./Footer/Footer";
@@ -32,6 +33,7 @@ const PageWrapper = experimentalStyled("div")(({ theme }) => ({
 }));
 
 const FullLayout = () => {
+  const { pathname } = useLocation();
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const lgUp = useMediaQuery((theme) => theme.breakpoints.up("lg"));
@@ -61,7 +63,9 @@ const FullLayout = () => {
           }}
         >
           <Box sx={{ minHeight: "calc(100vh - 170px)" }}>
-            <Outlet />
+            <Suspense key={pathname} fallback={<Spinner />}>
+              <Outlet />
+            </Suspense>
           </Box>
           <Footer />
         </Container>
