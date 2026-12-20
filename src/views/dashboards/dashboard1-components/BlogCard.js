@@ -14,7 +14,6 @@ import img3 from "../../../assets/images/blog/blog-img3.jpg";
 
 import { TbPoint } from "react-icons/tb";
 import { Icon } from "@iconify/react";
-import { Link } from "react-router-dom";
 import { Badge } from "flowbite-react";
 
 const BlogCardsData = [
@@ -61,7 +60,7 @@ const BlogCards = () => {
     // <div className="row">
     //   {BlogCardsData.map((item, i) => (
     //     <div className="col-12 col-md-4 mb-4" key={i}>
-    //       <Link to={item.url} className="text-decoration-none">
+    //       <a href={item.url} className="text-decoration-none">
     //         <div className="card shadow-sm border-0 rounded-4">
     //           <div className="position-relative">
     //             <img src={item.coveravatar} alt="Blog Cover" className="card-img-top rounded-top-4" />
@@ -95,14 +94,14 @@ const BlogCards = () => {
     //             </div>
     //           </div>
     //         </div>
-    //       </Link>
+    //       </a>
     //     </div>
     //   ))}
     // </div>
     <div className="row g-4">
     {BlogCardsData.map((item, i) => (
       <div className="col-lg-4 col-12" key={i}>
-        <Link to={item.url} className="text-decoration-none">
+        <a href={item.url} className="text-decoration-none">
           <div className="card shadow-sm bg-white rounded overflow-hidden">
             <div className="position-relative">
               <img src={item.coveravatar} className="card-img-top" alt="materialm" />
@@ -137,7 +136,7 @@ const BlogCards = () => {
               </div>
             </div>
           </div>
-        </Link>
+        </a>
       </div>
     ))}
   </div>

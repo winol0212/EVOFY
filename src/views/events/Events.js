@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Box, Button, Card, CardActions, CardContent, CardMedia, Chip, Grid,
   MenuItem, TextField, Typography,
@@ -155,7 +154,6 @@ export function ExplorePage() {
 }
 
 export function CreateEventPage() {
-  const navigate = useNavigate();
   const [form, setForm] = useState({ title: "", category: "Tech", date: "", venue: "", description: "", image: "", organizer: "" });
   const [error, setError] = useState("");
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -171,7 +169,7 @@ export function CreateEventPage() {
     };
     save("evofy-created", [event, ...load("evofy-created", [])]);
     save("evofy-joined", [...new Set([...load("evofy-joined", []), event.id])]);
-    navigate("/home");
+    window.location.hash = "/home";
   };
   return (
     <Box sx={{ maxWidth: 640 }}>

@@ -1,5 +1,4 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
 //import { Link } from 'react-router-dom';
 // import { Bell } from "react-bootstrap-icons";
 
@@ -28,8 +27,7 @@ import {
 import userimg from "../../../assets/images/users/user.jpg";
 
 const Header = (props) => {
-  const navigate = useNavigate();
-  const go = (path) => () => { handleClose(); handleClose4(); navigate(path); };
+  const go = (path) => () => { handleClose(); handleClose4(); window.location.hash = path; };
   const [anchorEl, setAnchorEl] = React.useState(null);
 
    // Sample notification data

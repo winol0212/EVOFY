@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Drawer,
@@ -16,7 +15,12 @@ import LogoIcon from "../Logo/LogoIcon";
 import Menuitems from "./data"; // Ensure it contains children if needed
 
 const Sidebar = (props) => {
-  const { pathname } = useLocation();
+  const [pathname, setPathname] = useState(() => window.location.hash.replace(/^#/, "") || "/home");
+  useEffect(() => {
+    const onHashChange = () => setPathname(window.location.hash.replace(/^#/, "") || "/home");
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
   const lgUp = useMediaQuery((theme) => theme.breakpoints.up("lg"));
   const [openSubmenus, setOpenSubmenus] = useState(() => {
     const initial = {};
@@ -35,19 +39,19 @@ const Sidebar = (props) => {
 
   const SidebarContent = (
     <Box sx={{ p: 3, height: "calc(100vh - 40px)" }}>
-      <Link to="/">
+      <a href="#/home" style={{ textDecoration: "none" }}>
         <Box sx={{ display: "flex", alignItems: "center" }}>
           <LogoIcon />
         </Box>
-      </Link>
+      </a>
 
       <List sx={{ mt: 4 }}>
         {Menuitems.map((item, index) => (
           <React.Fragment key={item.title}>
             <ListItem
               button
-              component={item.children ? "div" : NavLink}
-              to={!item.children ? item.href : undefined}
+              component={item.children ? "div" : "a"}
+              href={!item.children ? `#${item.href}` : undefined}
               selected={pathname === item.href}
               onClick={() => { if (item.children) handleToggle(index); else if (props.onSidebarClose) props.onSidebarClose(); }}
               sx={{
@@ -73,8 +77,8 @@ const Sidebar = (props) => {
                     <ListItem
                       key={child.title}
                       button
-                      component={NavLink}
-                      to={child.href}
+                      component="a"
+                      href={`#${child.href}`}
                       selected={pathname === child.href}
                       onClick={() => props.onSidebarClose && props.onSidebarClose()}
                       sx={{
