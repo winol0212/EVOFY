@@ -32,12 +32,15 @@ const Menuitems = [
     collapsible: true,
     children: [
       { title: "Create a New Event", icon: AddOutlinedIcon, href: "/create-feed" },
-      { title: "CFS", icon: FeedOutlinedIcon, href: "/custom-feed/cfs", favorite: true },
+      { title: "Tech Events", icon: FeedOutlinedIcon, href: "/custom-feed/cfs", favorite: true },
     ],
   },
 
   // Recent (Collapsible)
-  { title: "Recent", icon: HistoryIcon, collapsible: true, children: [] },
+  { title: "Recent", icon: HistoryIcon, collapsible: true, children: [
+      { title: "All Events", icon: FeedOutlinedIcon, href: "/all" },
+      { title: "Create a New Event", icon: AddOutlinedIcon, href: "/create-feed" },
+    ] },
 
   // Communities & Policies
   { title: "Communities", icon: GroupsOutlinedIcon, href: "/communities" },

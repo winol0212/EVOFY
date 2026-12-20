@@ -8,11 +8,12 @@ Evofy is an event management system built with React. It provides a structured d
 
 ## Features
 
-- Responsive dashboard layout with sidebar navigation
-- Reusable UI components built with Material UI and Bootstrap
-- Client-side navigation and modular page routing with React Router
-- Forms, tables, and dashboard components for streamlined application flow
-- Consistent, responsive user experience across pages
+- Home, Popular, Explore (search + category filter), All and Best of Events feeds with seeded Mangaluru events
+- Create a New Event form — published events appear instantly in the feeds (saved in localStorage)
+- Join/Register and Like buttons on every event card, with live attendee counts
+- Communities page with joinable community cards
+- Evofy Rules, Privacy Policy and User Agreement pages
+- Responsive dashboard layout with sidebar navigation, Material UI + Bootstrap components, React Router routing
 
 ## Tech Stack
 
