@@ -2,6 +2,10 @@
 
 Evofy is an event and community management platform built with React. It provides a structured dashboard interface for managing and presenting event, community, user, and activity-related information.
 
+[![Evofy dashboard](docs/screenshot.jpg)](https://evofy-winol.vercel.app)
+
+**▶ Live demo:** [https://evofy-winol.vercel.app](https://evofy-winol.vercel.app)
+
 ## Features
 
 - Responsive dashboard layout with sidebar navigation
