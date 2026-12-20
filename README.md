@@ -1,6 +1,6 @@
-# Evofy
+# Evofy — Event Management System
 
-Evofy is an event and community management platform built with React. It provides a structured dashboard interface for managing and presenting event, community, user, and activity-related information.
+Evofy is an event management system built with React. It provides a structured dashboard interface for creating and managing events, browsing event listings, and handling users/attendees and activity-related information through forms and tables.
 
 [![Evofy dashboard](EVOFY/docs/screenshot.jpg)](https://evofy-winol.vercel.app)
 
