@@ -8,12 +8,17 @@ Evofy is an event management system built with React. It provides a structured d
 
 ## Features
 
-- Home, Popular, Explore (search + category filter), All and Best of Events feeds with seeded Mangaluru events
-- Create a New Event form — published events appear instantly in the feeds (saved in localStorage)
-- Join/Register and Like buttons on every event card, with live attendee counts
+- **Home hero carousel** — featured events with auto-advance, countdown timers ("Starts in X days"), seats-left capacity bars and Free/₹ price badges
+- Home, Popular, Explore (search + category/date/price filters + sorting), All, Tech Events and Best of Events feeds with seeded Mangaluru events
+- **Event details page** — banner, agenda, venue, capacity, discussion/comments, Share and Add to Calendar (.ics)
+- **QR ticket pass** — register for an event and get a scannable QR ticket; **My Events** lists registered, created and liked events
+- **Organiser analytics** — KPI cards, registrations by category, top events, attendees table and CSV exports
+- **Calendar view** — month grid of events with prev/next navigation
+- Create, **edit, duplicate and delete** your own events with form validation and image preview (saved in localStorage)
+- Join/Register and Like buttons on every event card, with live attendee counts and toast notifications
 - Communities page with joinable community cards
+- **Dark mode** toggle (persisted), responsive dashboard layout with sidebar navigation
 - Evofy Rules, Privacy Policy and User Agreement pages
-- Responsive dashboard layout with sidebar navigation, Material UI + Bootstrap components, React Router routing
 
 ## Tech Stack
 
@@ -22,6 +27,8 @@ Evofy is an event management system built with React. It provides a structured d
 - Bootstrap
 - React Router
 - React Icons
+- qrcode.react (QR ticket passes)
+- ApexCharts
 - Styled Components
 
 ## Getting Started

@@ -39,10 +39,12 @@ const FullLayout = (props) => {
       <Header
         sx={{
           paddingLeft: isSidebarOpen && lgUp ? "265px" : "",
-          backgroundColor: "#ffffff",
+          backgroundColor: (theme) => theme.palette.background.paper,
         }}
         toggleSidebar={() => setSidebarOpen(!isSidebarOpen)}
         toggleMobileSidebar={() => setMobileSidebarOpen(true)}
+        dark={props.dark}
+        toggleDark={props.toggleDark}
       />
 
       <Sidebar

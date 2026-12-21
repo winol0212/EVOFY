@@ -1,12 +1,14 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { ThemeProvider } from "@mui/material/styles";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { CssBaseline, Snackbar, Alert } from "@mui/material";
 import { baseTheme } from "./assets/global/Theme-variable";
 import FullLayout from "./layouts/FullLayout/FullLayout";
 import Spinner from "./views/Spinner/Spinner";
 import {
   HomePage, PopularPage, ExplorePage, AllPage, CreateEventPage,
   TechFeedPage, CommunitiesPage, BestOfPage, RulesPage, PrivacyPage, TermsPage,
+  EventDetailPage, EditEventPage, MyEventsPage, CalendarPage, AnalyticsPage,
 } from "./views/events/Events";
 
 const Dashboard1 = lazy(() => import("./views/dashboards/Dashboard1.js"));
@@ -28,6 +30,9 @@ const PAGES = {
   "/custom-feed/cfs": TechFeedPage,
   "/communities": CommunitiesPage,
   "/best-of-reddit": BestOfPage,
+  "/my-events": MyEventsPage,
+  "/calendar": CalendarPage,
+  "/analytics": AnalyticsPage,
   "/rules": RulesPage,
   "/privacy": PrivacyPage,
   "/terms": TermsPage,
@@ -42,29 +47,79 @@ const PAGES = {
   "/form-elements/switch": ExSwitch,
 };
 
-const currentPath = () => {
-  const path = window.location.hash.replace(/^#/, "") || "/home";
-  return PAGES[path] ? path : "/home";
+const currentPath = () => window.location.hash.replace(/^#/, "") || "/home";
+
+const resolvePage = (path) => {
+  if (PAGES[path]) return { Page: PAGES[path], props: {} };
+  const eventMatch = path.match(/^\/event\/(.+)$/);
+  if (eventMatch) return { Page: EventDetailPage, props: { id: decodeURIComponent(eventMatch[1]) } };
+  const editMatch = path.match(/^\/edit\/(.+)$/);
+  if (editMatch) return { Page: EditEventPage, props: { id: decodeURIComponent(editMatch[1]) } };
+  return { Page: HomePage, props: {} };
 };
 
 const App = () => {
   const [path, setPath] = useState(currentPath);
+  const [dark, setDark] = useState(() => {
+    try { return localStorage.getItem("evofy-dark") === "1"; } catch { return false; }
+  });
+  const [toastMsg, setToastMsg] = useState("");
+
   useEffect(() => {
     const onHashChange = () => {
       setPath(currentPath());
       window.scrollTo(0, 0);
     };
+    const onToast = (e) => setToastMsg(String(e.detail || ""));
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("evofy-toast", onToast);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("evofy-toast", onToast);
+    };
   }, []);
-  const Page = PAGES[path];
+
+  const toggleDark = () => {
+    setDark((d) => {
+      const next = !d;
+      try { localStorage.setItem("evofy-dark", next ? "1" : "0"); } catch {}
+      window.dispatchEvent(new CustomEvent("evofy-toast", { detail: next ? "Dark mode on 🌙" : "Light mode on ☀️" }));
+      return next;
+    });
+  };
+
+  const theme = useMemo(() => createTheme(baseTheme, {
+    palette: dark ? {
+      mode: "dark",
+      primary: { main: "#4db2ff", light: "#123a5c" },
+      secondary: { main: "#8fb8ff" },
+      background: { default: "#12141c", paper: "#1c1f2b" },
+      text: { primary: "#f2f4fa", secondary: "#a7aec2" },
+    } : {
+      mode: "light",
+      background: { default: "#f7f8fc", paper: "#ffffff" },
+    },
+  }), [dark]);
+
+  const { Page, props } = resolvePage(path);
   return (
-    <ThemeProvider theme={baseTheme}>
-      <FullLayout>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <FullLayout dark={dark} toggleDark={toggleDark}>
         <Suspense key={path} fallback={<Spinner />}>
-          <Page key={path} />
+          <Page key={path} {...props} />
         </Suspense>
       </FullLayout>
+      <Snackbar
+        open={!!toastMsg}
+        autoHideDuration={3200}
+        onClose={() => setToastMsg("")}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity="success" variant="filled" onClose={() => setToastMsg("")} sx={{ fontWeight: 600 }}>
+          {toastMsg}
+        </Alert>
+      </Snackbar>
     </ThemeProvider>
   );
 };

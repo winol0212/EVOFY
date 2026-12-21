@@ -1,10 +1,12 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
-  Box, Button, Card, CardActions, CardContent, CardMedia, Chip, Grid,
-  MenuItem, TextField, Typography,
+  Avatar, Box, Button, Card, CardActions, CardContent, CardMedia, Chip,
+  Divider, Grid, LinearProgress, MenuItem, Table, TableBody, TableCell,
+  TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import { QRCodeSVG } from "qrcode.react";
 import img1 from "../../assets/images/blog/blog-img1.jpg";
 import img2 from "../../assets/images/blog/blog-img2.jpg";
 import img3 from "../../assets/images/blog/blog-img3.jpg";
@@ -15,16 +17,20 @@ import socialbg from "../../assets/images/big/socialbg.jpg";
 
 const CATEGORIES = ["Tech", "Cultural", "Sports", "Workshop", "College", "Music"];
 
+export const toast = (message) => {
+  window.dispatchEvent(new CustomEvent("evofy-toast", { detail: message }));
+};
+
 const SEED = [
-  { id: "e1", title: "HackMangaluru 2026 — 24 Hour Hackathon", category: "Tech", date: "2027-01-16", venue: "St. Agnes College, Mangaluru", description: "Build, pitch and demo in 24 hours. Teams of 2–4, mentors from local startups, prizes for the top three hacks.", attendees: 342, likes: 218, rating: 4.9, image: img1, organizer: "MCA Department" },
-  { id: "e2", title: "Coastal Cultural Fest — Nritya 2027", category: "Cultural", date: "2027-02-05", venue: "St. Aloysius College Auditorium", description: "Dance, music, fashion walk and street play competitions celebrating Tulu Nadu culture.", attendees: 860, likes: 540, rating: 4.8, image: img2, organizer: "Cultural Committee" },
-  { id: "e3", title: "Data Analytics with Python Workshop", category: "Workshop", date: "2027-01-23", venue: "PG Computer Lab, St. Agnes College", description: "Hands-on session on Pandas, SQL and Tableau dashboards with a real retail dataset. Bring your laptop.", attendees: 128, likes: 164, rating: 4.9, image: img3, organizer: "Data Science Club" },
-  { id: "e4", title: "Inter-College Cricket Tournament", category: "Sports", date: "2027-02-12", venue: "Nehru Maidan, Mangaluru", description: "T20 knockout tournament between 16 colleges from Dakshina Kannada. Registrations open for squads of 15.", attendees: 415, likes: 301, rating: 4.7, image: img5, organizer: "Sports Council" },
-  { id: "e5", title: "React & Modern Web Dev Bootcamp", category: "Tech", date: "2027-01-30", venue: "Innovation Hub, Kadri", description: "Two-day bootcamp: React hooks, routing, Material UI and deploying your first full-stack app.", attendees: 203, likes: 187, rating: 4.8, image: img6, organizer: "DevMangaluru" },
-  { id: "e6", title: "Beach Cleanup & Awareness Drive", category: "College", date: "2027-01-10", venue: "Panambur Beach", description: "Join NSS volunteers for a sunrise beach cleanup followed by a plastic-awareness talk.", attendees: 176, likes: 142, rating: 4.6, image: img7, organizer: "NSS Unit" },
-  { id: "e7", title: "Yakshagana Night — Bayalata", category: "Cultural", date: "2027-02-20", venue: "Town Hall, Mangaluru", description: "A traditional Yakshagana performance with live chende and maddale, open to all students.", attendees: 520, likes: 388, rating: 4.9, image: socialbg, organizer: "Heritage Club" },
-  { id: "e8", title: "Career Fair & Internship Expo", category: "College", date: "2027-02-27", venue: "St. Agnes College Main Hall", description: "Meet 25+ companies hiring interns in data analytics, web development and IT support.", attendees: 640, likes: 402, rating: 4.7, image: img2, organizer: "Placement Cell" },
-  { id: "e9", title: "Acoustic Evening — Open Mic", category: "Music", date: "2027-01-18", venue: "Café by the Coast, Bejai", description: "Open mic for singers and instrumentalists. Register to perform or just come and listen.", attendees: 94, likes: 121, rating: 4.5, image: img3, organizer: "Music Society" },
+  { id: "e1", title: "HackMangaluru 2026 — 24 Hour Hackathon", category: "Tech", date: "2027-01-16", time: "9:00 AM", venue: "St. Agnes College, Mangaluru", description: "Build, pitch and demo in 24 hours. Teams of 2–4, mentors from local startups, prizes for the top three hacks.", attendees: 342, likes: 218, rating: 4.9, image: img1, organizer: "MCA Department", capacity: 400, price: 299, agenda: ["9:00 AM — Registration & team formation", "10:00 AM — Hacking begins", "4:00 PM — Mentor rounds", "Next day 10:00 AM — Demos & prizes"] },
+  { id: "e2", title: "Coastal Cultural Fest — Nritya 2027", category: "Cultural", date: "2027-02-05", time: "10:00 AM", venue: "St. Aloysius College Auditorium", description: "Dance, music, fashion walk and street play competitions celebrating Tulu Nadu culture.", attendees: 860, likes: 540, rating: 4.8, image: img2, organizer: "Cultural Committee", capacity: 1000, price: 149, agenda: ["10:00 AM — Inauguration", "11:00 AM — Group dance", "2:00 PM — Street play", "5:00 PM — Fashion walk & results"] },
+  { id: "e3", title: "Data Analytics with Python Workshop", category: "Workshop", date: "2027-01-23", time: "9:30 AM", venue: "PG Computer Lab, St. Agnes College", description: "Hands-on session on Pandas, SQL and Tableau dashboards with a real retail dataset. Bring your laptop.", attendees: 128, likes: 164, rating: 4.9, image: img3, organizer: "Data Science Club", capacity: 150, price: 0, agenda: ["9:30 AM — Python & Pandas basics", "11:00 AM — SQL for analysis", "1:30 PM — Tableau dashboards", "3:30 PM — Mini project & certificates"] },
+  { id: "e4", title: "Inter-College Cricket Tournament", category: "Sports", date: "2027-02-12", time: "8:00 AM", venue: "Nehru Maidan, Mangaluru", description: "T20 knockout tournament between 16 colleges from Dakshina Kannada. Registrations open for squads of 15.", attendees: 415, likes: 301, rating: 4.7, image: img5, organizer: "Sports Council", capacity: 600, price: 0, agenda: ["8:00 AM — Team reporting", "9:00 AM — League matches", "2:00 PM — Semi-finals", "5:30 PM — Final & trophy"] },
+  { id: "e5", title: "React & Modern Web Dev Bootcamp", category: "Tech", date: "2027-01-30", time: "10:00 AM", venue: "Innovation Hub, Kadri", description: "Two-day bootcamp: React hooks, routing, Material UI and deploying your first full-stack app.", attendees: 203, likes: 187, rating: 4.8, image: img6, organizer: "DevMangaluru", capacity: 250, price: 499, agenda: ["Day 1 — React hooks & routing", "Day 1 — Material UI design", "Day 2 — APIs & deployment", "Day 2 — Project showcase"] },
+  { id: "e6", title: "Beach Cleanup & Awareness Drive", category: "College", date: "2027-01-10", time: "6:30 AM", venue: "Panambur Beach", description: "Join NSS volunteers for a sunrise beach cleanup followed by a plastic-awareness talk.", attendees: 176, likes: 142, rating: 4.6, image: img7, organizer: "NSS Unit", capacity: 300, price: 0, agenda: ["6:30 AM — Assembly & gloves distribution", "7:00 AM — Cleanup drive", "9:00 AM — Plastic-awareness talk", "9:45 AM — Group photo & refreshments"] },
+  { id: "e7", title: "Yakshagana Night — Bayalata", category: "Cultural", date: "2027-02-20", time: "6:00 PM", venue: "Town Hall, Mangaluru", description: "A traditional Yakshagana performance with live chende and maddale, open to all students.", attendees: 520, likes: 388, rating: 4.9, image: socialbg, organizer: "Heritage Club", capacity: 700, price: 199, agenda: ["6:00 PM — Doors open", "6:30 PM — Poorvaranga", "7:30 PM — Main prasanga", "10:00 PM — Mangalam"] },
+  { id: "e8", title: "Career Fair & Internship Expo", category: "College", date: "2027-02-27", time: "9:00 AM", venue: "St. Agnes College Main Hall", description: "Meet 25+ companies hiring interns in data analytics, web development and IT support.", attendees: 640, likes: 402, rating: 4.7, image: img2, organizer: "Placement Cell", capacity: 800, price: 0, agenda: ["9:00 AM — Registration", "10:00 AM — Company stalls open", "1:00 PM — Resume review desk", "3:00 PM — On-the-spot interviews"] },
+  { id: "e9", title: "Acoustic Evening — Open Mic", category: "Music", date: "2027-01-18", time: "5:30 PM", venue: "Café by the Coast, Bejai", description: "Open mic for singers and instrumentalists. Register to perform or just come and listen.", attendees: 94, likes: 121, rating: 4.5, image: img3, organizer: "Music Society", capacity: 120, price: 99, agenda: ["5:30 PM — Performer check-in", "6:00 PM — Open mic set 1", "7:30 PM — Open mic set 2", "9:00 PM — Jam session"] },
 ];
 
 const COMMUNITIES = [
@@ -36,70 +42,179 @@ const COMMUNITIES = [
   { name: "NSS Unit", members: 905, about: "Community service, cleanups and awareness drives.", category: "College" },
 ];
 
+const NAMES = ["Aarav Shetty", "Priya Nair", "Rohan D'Souza", "Sneha Rao", "Kiran Kumar", "Ananya Pai", "Vikram Hegde", "Divya Kamath", "Arjun Bhat", "Meera Fernandes", "Nikhil Suvarna", "Kavya Acharya", "Rahul Mendonca", "Shruti Kulkarni", "Aditya Rao", "Pooja Shetty", "Varun Nayak", "Ishita D'Silva", "Manoj Poojary", "Riya Thomas"];
+
 const load = (key, fallback) => {
   try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
 };
 const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
 
-export const getEvents = () => [...load("evofy-created", []), ...SEED];
+const normalize = (e) => ({
+  time: "10:00 AM", capacity: 100, price: 0,
+  agenda: ["Welcome & introduction", "Main session", "Networking & closing"],
+  attendees: 1, likes: 0, rating: 5.0, organizer: "You",
+  ...e,
+  capacity: Number(e.capacity) > 0 ? Number(e.capacity) : 100,
+  price: Number(e.price) >= 0 ? Number(e.price) : 0,
+  agenda: Array.isArray(e.agenda) && e.agenda.length ? e.agenda : ["Welcome & introduction", "Main session", "Networking & closing"],
+});
+
+export const getCreated = () => load("evofy-created", []).map(normalize);
+export const getEvents = () => [...getCreated(), ...SEED.map(normalize)];
+export const isMine = (id) => getCreated().some((e) => e.id === id);
 
 function useEventState() {
   const [joined, setJoined] = useState(() => load("evofy-joined", []));
   const [liked, setLiked] = useState(() => load("evofy-liked", []));
-  const toggle = (list, setList, key, id) => {
-    const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
-    setList(next); save(key, next);
+  const toggleJoin = (event) => {
+    const isJoined = joined.includes(event.id);
+    const next = isJoined ? joined.filter((x) => x !== event.id) : [...joined, event.id];
+    setJoined(next); save("evofy-joined", next);
+    toast(isJoined ? `Registration cancelled for ${event.title}` : `Registered successfully for ${event.title} 🎟️`);
   };
-  return {
-    joined, liked,
-    toggleJoin: (id) => toggle(joined, setJoined, "evofy-joined", id),
-    toggleLike: (id) => toggle(liked, setLiked, "evofy-liked", id),
+  const toggleLike = (event) => {
+    const isLiked = liked.includes(event.id);
+    const next = isLiked ? liked.filter((x) => x !== event.id) : [...liked, event.id];
+    setLiked(next); save("evofy-liked", next);
+    toast(isLiked ? "Removed from liked events" : "Added to liked events ❤️");
   };
+  return { joined, liked, toggleJoin, toggleLike };
 }
 
 const fmtDate = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
+export const countdown = (dateStr) => {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const d = new Date(dateStr + "T00:00:00");
+  const days = Math.round((d - today) / 86400000);
+  if (days < 0) return "Event completed";
+  if (days === 0) return "Starts today";
+  if (days === 1) return "Starts tomorrow";
+  return `Starts in ${days} days`;
+};
+
+const seatsLeft = (event, isJoined) => Math.max(0, event.capacity - event.attendees - (isJoined ? 1 : 0));
+const priceLabel = (event) => (event.price > 0 ? `₹${event.price}` : "Free");
+const goEvent = (id) => { window.location.hash = `/event/${id}`; };
+
+function download(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function addToCalendar(event) {
+  const dt = event.date.replace(/-/g, "");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Evofy//EN", "BEGIN:VEVENT",
+    `UID:${event.id}@evofy`, `DTSTART;VALUE=DATE:${dt}`, `SUMMARY:${event.title}`,
+    `LOCATION:${event.venue}`, `DESCRIPTION:${event.description} (${event.time})`,
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  download(`${event.title.replace(/[^\w]+/g, "-")}.ics`, ics, "text/calendar");
+  toast("Calendar file downloaded 📅");
+}
+
+export async function shareEvent(event) {
+  const url = `${window.location.origin}${window.location.pathname}#/event/${event.id}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: event.title, text: `Join me at ${event.title} on Evofy`, url }); return; } catch { /* fall through */ }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("Event link copied 🔗");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("Event link copied 🔗"); }
+    catch { toast(url); }
+    ta.remove();
+  }
+}
+
+function CapacityBar({ event, isJoined }) {
+  const taken = Math.min(event.capacity, event.attendees + (isJoined ? 1 : 0));
+  const pct = Math.round((taken / event.capacity) * 100);
+  const left = seatsLeft(event, isJoined);
+  return (
+    <Box sx={{ mt: 1.5 }}>
+      <LinearProgress variant="determinate" value={pct} color={left <= 10 ? "error" : "primary"} sx={{ height: 8, borderRadius: 4 }} />
+      <Typography variant="caption" color="text.secondary">
+        {taken}/{event.capacity} seats filled · {left === 0 ? "Housefull" : `${left} seats left`}
+      </Typography>
+    </Box>
+  );
+}
+
 function EventCard({ event, state }) {
   const isJoined = state.joined.includes(event.id);
   const isLiked = state.liked.includes(event.id);
+  const full = seatsLeft(event, isJoined) === 0 && !isJoined;
   return (
     <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      {event.image ? (
-        <CardMedia component="img" height="160" image={event.image} alt={event.title} />
-      ) : (
-        <Box sx={{ height: 160, background: "linear-gradient(135deg,#7b2ff7,#f107a3)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 22, p: 2, textAlign: "center" }}>{event.category}</Box>
-      )}
+      <Box sx={{ position: "relative", cursor: "pointer" }} onClick={() => goEvent(event.id)}>
+        {event.image ? (
+          <CardMedia component="img" height="160" image={event.image} alt={event.title} />
+        ) : (
+          <Box sx={{ height: 160, background: "linear-gradient(135deg,#7b2ff7,#f107a3)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 22, p: 2, textAlign: "center" }}>{event.category}</Box>
+        )}
+        <Chip label={priceLabel(event)} size="small" color={event.price > 0 ? "warning" : "success"}
+          sx={{ position: "absolute", top: 10, right: 10, fontWeight: 700 }} />
+      </Box>
       <CardContent sx={{ flexGrow: 1 }}>
-        <Chip label={event.category} size="small" color="primary" sx={{ mb: 1 }} />
-        <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.25 }}>{event.title}</Typography>
+        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1 }}>
+          <Chip label={event.category} size="small" color="primary" />
+          <Chip label={countdown(event.date)} size="small" variant="outlined" />
+        </Box>
+        <Typography variant="h6" onClick={() => goEvent(event.id)}
+          sx={{ fontWeight: 700, lineHeight: 1.25, cursor: "pointer", "&:hover": { textDecoration: "underline" } }}>
+          {event.title}
+        </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          📅 {fmtDate(event.date)} · 📍 {event.venue}
+          📅 {fmtDate(event.date)} · {event.time} · 📍 {event.venue}
         </Typography>
         <Typography variant="body2" sx={{ mt: 1 }}>{event.description}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
           👥 {event.attendees + (isJoined ? 1 : 0)} attending · ⭐ {event.rating} · by {event.organizer}
         </Typography>
+        <CapacityBar event={event} isJoined={isJoined} />
       </CardContent>
       <CardActions sx={{ justifyContent: "space-between", px: 2, pb: 2 }}>
-        <Button variant={isJoined ? "outlined" : "contained"} onClick={() => state.toggleJoin(event.id)}>
-          {isJoined ? "Registered ✓" : "Join / Register"}
+        <Button variant={isJoined ? "outlined" : "contained"} disabled={full} onClick={() => state.toggleJoin(event)}>
+          {isJoined ? "Registered ✓" : full ? "Housefull" : "Join / Register"}
         </Button>
-        <Button onClick={() => state.toggleLike(event.id)} startIcon={isLiked ? <FavoriteIcon color="error" /> : <FavoriteBorderIcon />}>
-          {event.likes + (isLiked ? 1 : 0)}
-        </Button>
+        <Box>
+          <Button onClick={() => goEvent(event.id)}>Details</Button>
+          <Button onClick={() => state.toggleLike(event)} startIcon={isLiked ? <FavoriteIcon color="error" /> : <FavoriteBorderIcon />}>
+            {event.likes + (isLiked ? 1 : 0)}
+          </Button>
+        </Box>
       </CardActions>
     </Card>
   );
 }
 
-function Feed({ title, subtitle, events }) {
-  const state = useEventState();
+function EmptyState({ icon, title, text, actionLabel, href }) {
+  return (
+    <Card sx={{ p: 4, textAlign: "center" }}>
+      <Typography sx={{ fontSize: 44 }}>{icon}</Typography>
+      <Typography variant="h6" sx={{ fontWeight: 700, mt: 1 }}>{title}</Typography>
+      <Typography color="text.secondary" sx={{ mb: 2 }}>{text}</Typography>
+      {actionLabel && <Button variant="contained" href={href}>{actionLabel}</Button>}
+    </Card>
+  );
+}
+
+function Feed({ title, subtitle, events, state: outerState }) {
+  const ownState = useEventState();
+  const state = outerState || ownState;
   return (
     <Box>
-      <Typography variant="h4" sx={{ fontWeight: 800 }}>{title}</Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>{subtitle}</Typography>
+      {title && <Typography variant="h4" sx={{ fontWeight: 800 }}>{title}</Typography>}
+      {subtitle && <Typography color="text.secondary" sx={{ mb: 3 }}>{subtitle}</Typography>}
       {events.length === 0 ? (
-        <Typography>No events found. Try another search or create one!</Typography>
+        <EmptyState icon="🎫" title="No events found" text="Try another search, or create the first event here."
+          actionLabel="Create an Event" href="#/create-feed" />
       ) : (
         <Grid container spacing={3}>
           {events.map((e) => (
@@ -111,10 +226,70 @@ function Feed({ title, subtitle, events }) {
   );
 }
 
-export const HomePage = () => (
-  <Feed title="Home — Upcoming Events" subtitle="Events happening around Mangaluru. Join one, or create your own from the sidebar."
-    events={[...getEvents()].sort((a, b) => a.date.localeCompare(b.date))} />
-);
+function HeroCarousel({ events, state }) {
+  const featured = useMemo(() => [...events].sort((a, b) => b.rating - a.rating || b.attendees - a.attendees).slice(0, 4), [events]);
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setIdx((i) => (i + 1) % featured.length), 4500);
+    return () => clearInterval(t);
+  }, [featured.length]);
+  if (!featured.length) return null;
+  const event = featured[idx % featured.length];
+  const isJoined = state.joined.includes(event.id);
+  return (
+    <Card sx={{ mb: 4, overflow: "hidden", position: "relative", p: 0, m: 0 }}>
+      <Box sx={{
+        minHeight: 300, display: "flex", alignItems: "flex-end", color: "#fff",
+        backgroundImage: event.image
+          ? `linear-gradient(180deg, rgba(10,10,30,.15), rgba(10,10,30,.88)), url(${event.image})`
+          : "linear-gradient(135deg,#7b2ff7,#f107a3)",
+        backgroundSize: "cover", backgroundPosition: "center", p: { xs: 3, md: 5 },
+      }}>
+        <Box sx={{ maxWidth: 720 }}>
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1.5 }}>
+            <Chip label="⭐ Featured Event" color="warning" sx={{ fontWeight: 700 }} />
+            <Chip label={countdown(event.date)} sx={{ bgcolor: "rgba(255,255,255,.9)", fontWeight: 700 }} />
+            <Chip label={priceLabel(event)} color={event.price > 0 ? "warning" : "success"} sx={{ fontWeight: 700 }} />
+          </Box>
+          <Typography variant="h4" onClick={() => goEvent(event.id)}
+            sx={{ fontWeight: 800, cursor: "pointer", textShadow: "0 2px 12px rgba(0,0,0,.5)" }}>{event.title}</Typography>
+          <Typography sx={{ mt: 1, opacity: 0.95 }}>📅 {fmtDate(event.date)} · {event.time} · 📍 {event.venue}</Typography>
+          <Typography sx={{ mt: 1, opacity: 0.92 }}>{event.description}</Typography>
+          <Box sx={{ display: "flex", gap: 1.5, mt: 2.5, flexWrap: "wrap" }}>
+            <Button variant="contained" size="large" onClick={() => state.toggleJoin(event)}>
+              {isJoined ? "Registered ✓" : "Register Now"}
+            </Button>
+            <Button variant="outlined" size="large" onClick={() => goEvent(event.id)}
+              sx={{ color: "#fff", borderColor: "#fff" }}>View Details</Button>
+          </Box>
+        </Box>
+      </Box>
+      <Box sx={{ position: "absolute", right: 16, bottom: 16, display: "flex", alignItems: "center", gap: 1 }}>
+        <Button size="small" variant="contained" color="inherit" aria-label="Previous featured event"
+          onClick={() => setIdx((idx - 1 + featured.length) % featured.length)}>‹ Prev</Button>
+        {featured.map((f, i) => (
+          <Box key={f.id} onClick={() => setIdx(i)} aria-label={`Featured ${i + 1}`}
+            sx={{ width: i === idx ? 22 : 10, height: 10, borderRadius: 5, cursor: "pointer",
+              bgcolor: i === idx ? "#fff" : "rgba(255,255,255,.45)", transition: "all .3s" }} />
+        ))}
+        <Button size="small" variant="contained" color="inherit" aria-label="Next featured event"
+          onClick={() => setIdx((idx + 1) % featured.length)}>Next ›</Button>
+      </Box>
+    </Card>
+  );
+}
+
+export function HomePage() {
+  const state = useEventState();
+  const events = [...getEvents()].sort((a, b) => a.date.localeCompare(b.date));
+  return (
+    <Box>
+      <HeroCarousel events={events} state={state} />
+      <Feed title="Home — Upcoming Events" subtitle="Events happening around Mangaluru. Join one, or create your own from the sidebar."
+        events={events} state={state} />
+    </Box>
+  );
+}
 
 export const PopularPage = () => (
   <Feed title="Popular Events" subtitle="Most attended and most liked events first."
@@ -122,8 +297,7 @@ export const PopularPage = () => (
 );
 
 export const AllPage = () => (
-  <Feed title="All Events" subtitle="Every event on Evofy."
-    events={getEvents()} />
+  <Feed title="All Events" subtitle="Every event on Evofy." events={getEvents()} />
 );
 
 export const BestOfPage = () => (
@@ -134,18 +308,45 @@ export const BestOfPage = () => (
 export function ExplorePage() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
-  const events = useMemo(() => getEvents().filter((e) =>
-    (cat === "All" || e.category === cat) &&
-    (e.title + e.venue + e.description + e.organizer).toLowerCase().includes(q.toLowerCase())
-  ), [q, cat]);
+  const [when, setWhen] = useState("Any time");
+  const [price, setPrice] = useState("All prices");
+  const [sort, setSort] = useState("Date");
+  const events = useMemo(() => {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const inDays = (e, n) => {
+      const d = new Date(e.date + "T00:00:00");
+      return d >= today && d <= new Date(today.getTime() + n * 86400000);
+    };
+    const list = getEvents().filter((e) =>
+      (cat === "All" || e.category === cat) &&
+      (when === "Any time" || (when === "Today" && inDays(e, 0)) ||
+        (when === "This week" && inDays(e, 7)) || (when === "This month" && inDays(e, 31))) &&
+      (price === "All prices" || (price === "Free" && e.price === 0) || (price === "Paid" && e.price > 0)) &&
+      (e.title + e.venue + e.description + e.organizer).toLowerCase().includes(q.toLowerCase())
+    );
+    if (sort === "Popularity") list.sort((a, b) => (b.attendees + b.likes) - (a.attendees + a.likes));
+    else if (sort === "Rating") list.sort((a, b) => b.rating - a.rating);
+    else list.sort((a, b) => a.date.localeCompare(b.date));
+    return list;
+  }, [q, cat, when, price, sort]);
+  const sel = { minWidth: 150 };
   return (
     <Box>
       <Typography variant="h4" sx={{ fontWeight: 800 }}>Explore Events</Typography>
-      <Typography color="text.secondary" sx={{ mb: 2 }}>Search by name, venue or organizer, and filter by category.</Typography>
+      <Typography color="text.secondary" sx={{ mb: 2 }}>Search and filter by category, date and price.</Typography>
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mb: 3 }}>
-        <TextField label="Search events" value={q} onChange={(e) => setQ(e.target.value)} sx={{ minWidth: 260 }} />
-        <TextField select label="Category" value={cat} onChange={(e) => setCat(e.target.value)} sx={{ minWidth: 180 }}>
+        <TextField label="Search events" value={q} onChange={(e) => setQ(e.target.value)} sx={{ minWidth: 240 }} />
+        <TextField select label="Category" value={cat} onChange={(e) => setCat(e.target.value)} sx={sel}>
           {["All", ...CATEGORIES].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+        </TextField>
+        <TextField select label="Date" value={when} onChange={(e) => setWhen(e.target.value)} sx={sel}>
+          {["Any time", "Today", "This week", "This month"].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+        </TextField>
+        <TextField select label="Price" value={price} onChange={(e) => setPrice(e.target.value)} sx={sel}>
+          {["All prices", "Free", "Paid"].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+        </TextField>
+        <TextField select label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)} sx={sel}>
+          {["Date", "Popularity", "Rating"].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
         </TextField>
       </Box>
       <Feed title="" subtitle={`${events.length} event(s) found`} events={events} />
@@ -153,52 +354,514 @@ export function ExplorePage() {
   );
 }
 
-export function CreateEventPage() {
-  const [form, setForm] = useState({ title: "", category: "Tech", date: "", venue: "", description: "", image: "", organizer: "" });
-  const [error, setError] = useState("");
+/* ---------------- Event form (create / edit) ---------------- */
+
+function EventForm({ initial, heading, subheading, submitLabel, onSubmit }) {
+  const [form, setForm] = useState(initial);
+  const [errors, setErrors] = useState({});
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const submit = () => {
-    if (!form.title.trim() || !form.date || !form.venue.trim()) {
-      setError("Please fill in the event title, date and venue."); return;
-    }
-    const event = {
-      id: "u" + Date.now(), title: form.title.trim(), category: form.category, date: form.date,
-      venue: form.venue.trim(), description: form.description.trim() || "No description provided.",
+    const errs = {};
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (!form.title.trim()) errs.title = "Event title is required";
+    if (!form.date) errs.date = "Date is required";
+    else if (new Date(form.date + "T00:00:00") < today) errs.date = "Date must be today or in the future";
+    if (!form.venue.trim()) errs.venue = "Venue is required";
+    if (form.capacity === "" || !Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1)
+      errs.capacity = "Capacity must be a whole number of at least 1";
+    if (form.price === "" || Number.isNaN(Number(form.price)) || Number(form.price) < 0)
+      errs.price = "Price must be 0 (free) or more";
+    setErrors(errs);
+    if (Object.keys(errs).length) { toast("Please fix the highlighted fields"); return; }
+    onSubmit({
+      title: form.title.trim(), category: form.category, date: form.date,
+      time: form.time.trim() || "10:00 AM", venue: form.venue.trim(),
+      description: form.description.trim() || "No description provided.",
       image: form.image.trim() || null, organizer: form.organizer.trim() || "You",
-      attendees: 1, likes: 0, rating: 5.0,
-    };
-    save("evofy-created", [event, ...load("evofy-created", [])]);
-    save("evofy-joined", [...new Set([...load("evofy-joined", []), event.id])]);
-    window.location.hash = "/home";
+      capacity: Number(form.capacity), price: Number(form.price),
+      agenda: form.agenda.split("\n").map((s) => s.trim()).filter(Boolean),
+    });
   };
+  const field = (label, key, extra = {}) => (
+    <TextField fullWidth label={label} value={form[key]} onChange={set(key)}
+      error={!!errors[key]} helperText={errors[key] || ""} {...extra} />
+  );
   return (
-    <Box sx={{ maxWidth: 640 }}>
-      <Typography variant="h4" sx={{ fontWeight: 800 }}>Create a New Event</Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>Fill in the details — your event appears instantly in Home, All and Explore.</Typography>
+    <Box sx={{ maxWidth: 680 }}>
+      <Typography variant="h4" sx={{ fontWeight: 800 }}>{heading}</Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>{subheading}</Typography>
       <Grid container spacing={2}>
-        <Grid item xs={12}><TextField fullWidth label="Event title *" value={form.title} onChange={set("title")} /></Grid>
+        <Grid item xs={12}>{field("Event title *", "title")}</Grid>
         <Grid item xs={12} sm={6}>
           <TextField fullWidth select label="Category" value={form.category} onChange={set("category")}>
             {CATEGORIES.map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={6}><TextField fullWidth type="date" label="Date *" InputLabelProps={{ shrink: true }} value={form.date} onChange={set("date")} /></Grid>
-        <Grid item xs={12}><TextField fullWidth label="Venue *" value={form.venue} onChange={set("venue")} /></Grid>
-        <Grid item xs={12}><TextField fullWidth multiline rows={3} label="Description" value={form.description} onChange={set("description")} /></Grid>
-        <Grid item xs={12} sm={6}><TextField fullWidth label="Organizer / community" value={form.organizer} onChange={set("organizer")} /></Grid>
-        <Grid item xs={12} sm={6}><TextField fullWidth label="Image URL (optional)" value={form.image} onChange={set("image")} /></Grid>
+        <Grid item xs={12} sm={6}>{field("Date *", "date", { type: "date", InputLabelProps: { shrink: true } })}</Grid>
+        <Grid item xs={12} sm={6}>{field("Time (e.g. 10:00 AM)", "time")}</Grid>
+        <Grid item xs={12} sm={6}>{field("Venue *", "venue")}</Grid>
+        <Grid item xs={12}>{field("Description", "description", { multiline: true, rows: 3 })}</Grid>
+        <Grid item xs={12}>{field("Agenda (one item per line)", "agenda", { multiline: true, rows: 3 })}</Grid>
+        <Grid item xs={12} sm={6}>{field("Organizer / community", "organizer")}</Grid>
+        <Grid item xs={12} sm={6}>{field("Image URL (optional)", "image")}</Grid>
+        {form.image.trim() && (
+          <Grid item xs={12}>
+            <Typography variant="caption" color="text.secondary">Image preview</Typography>
+            <Box component="img" src={form.image.trim()} alt="Event preview"
+              sx={{ display: "block", width: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 2, mt: 0.5 }} />
+          </Grid>
+        )}
+        <Grid item xs={12} sm={6}>{field("Capacity (seats) *", "capacity", { type: "number", inputProps: { min: 1 } })}</Grid>
+        <Grid item xs={12} sm={6}>{field("Price in ₹ (0 = Free) *", "price", { type: "number", inputProps: { min: 0 } })}</Grid>
       </Grid>
-      {error && <Typography color="error" sx={{ mt: 2 }}>{error}</Typography>}
-      <Button variant="contained" size="large" sx={{ mt: 3 }} onClick={submit}>Publish Event</Button>
+      <Button variant="contained" size="large" sx={{ mt: 3 }} onClick={submit}>{submitLabel}</Button>
     </Box>
   );
 }
 
+export function CreateEventPage() {
+  return (
+    <EventForm
+      heading="Create a New Event"
+      subheading="Fill in the details — your event appears instantly in Home, All and Explore."
+      submitLabel="Publish Event"
+      initial={{ title: "", category: "Tech", date: "", time: "10:00 AM", venue: "", description: "", image: "", organizer: "", capacity: 100, price: 0, agenda: "" }}
+      onSubmit={(data) => {
+        const event = { id: "u" + Date.now(), ...data, attendees: 1, likes: 0, rating: 5.0 };
+        save("evofy-created", [event, ...load("evofy-created", [])]);
+        save("evofy-joined", [...new Set([...load("evofy-joined", []), event.id])]);
+        toast(`Event published: ${event.title} 🎉`);
+        window.location.hash = `/event/${event.id}`;
+      }}
+    />
+  );
+}
+
+export function EditEventPage({ id }) {
+  const existing = getCreated().find((e) => e.id === id);
+  if (!existing) {
+    return <EmptyState icon="🔍" title="Event not found" text="You can only edit events you created on this device."
+      actionLabel="Go to My Events" href="#/my-events" />;
+  }
+  return (
+    <EventForm
+      heading="Edit Event"
+      subheading="Update the details — registrations and likes are preserved."
+      submitLabel="Save Changes"
+      initial={{ ...existing, image: existing.image || "", agenda: (existing.agenda || []).join("\n") }}
+      onSubmit={(data) => {
+        const updated = { ...existing, ...data };
+        save("evofy-created", load("evofy-created", []).map((e) => (e.id === id ? updated : e)));
+        toast(`Event updated: ${updated.title} ✅`);
+        window.location.hash = `/event/${id}`;
+      }}
+    />
+  );
+}
+
+export function deleteMyEvent(event, after) {
+  if (!window.confirm(`Delete "${event.title}"? This cannot be undone.`)) return false;
+  save("evofy-created", load("evofy-created", []).filter((e) => e.id !== event.id));
+  save("evofy-joined", load("evofy-joined", []).filter((x) => x !== event.id));
+  save("evofy-liked", load("evofy-liked", []).filter((x) => x !== event.id));
+  toast(`Event deleted: ${event.title}`);
+  if (after) after();
+  return true;
+}
+
+export function duplicateMyEvent(event, after) {
+  const copy = { ...event, id: "u" + Date.now(), title: `${event.title} (Copy)`, attendees: 1, likes: 0 };
+  save("evofy-created", [copy, ...load("evofy-created", [])]);
+  save("evofy-joined", [...new Set([...load("evofy-joined", []), copy.id])]);
+  toast(`Event duplicated: ${copy.title}`);
+  if (after) after(copy);
+  return copy;
+}
+
+/* ---------------- Detail + ticket + comments ---------------- */
+
+const seedComments = (event) => [
+  { name: NAMES[event.id.charCodeAt(1) % NAMES.length], text: "Really looking forward to this! Registered with my friends.", when: "2 days ago" },
+  { name: NAMES[(event.id.charCodeAt(1) + 5) % NAMES.length], text: `Is parking available near ${event.venue.split(",")[0]}?`, when: "1 day ago" },
+  { name: event.organizer, text: "Thanks for the interest everyone — please reach 15 minutes early for check-in.", when: "5 hours ago" },
+];
+
+function TicketPass({ event }) {
+  const ticketId = `EVOFY-${event.id.toUpperCase()}-WINOL`;
+  const payload = JSON.stringify({ ticket: ticketId, event: event.title, date: event.date, time: event.time, venue: event.venue, attendee: "Winol Fernandes" });
+  return (
+    <Card sx={{ mt: 3, p: 3, border: "2px dashed", borderColor: "primary.main" }}>
+      <Typography variant="h6" sx={{ fontWeight: 800 }}>🎟️ Your Ticket Pass</Typography>
+      <Box sx={{ display: "flex", gap: 3, flexWrap: "wrap", alignItems: "center", mt: 2 }}>
+        <Box sx={{ bgcolor: "#fff", p: 1.5, borderRadius: 2, lineHeight: 0 }}>
+          <QRCodeSVG value={payload} size={150} />
+        </Box>
+        <Box>
+          <Typography sx={{ fontWeight: 700 }}>{event.title}</Typography>
+          <Typography variant="body2" color="text.secondary">📅 {fmtDate(event.date)} · {event.time}</Typography>
+          <Typography variant="body2" color="text.secondary">📍 {event.venue}</Typography>
+          <Typography variant="body2" color="text.secondary">Attendee: Winol Fernandes</Typography>
+          <Typography variant="body2" sx={{ fontFamily: "monospace", mt: 1 }}>{ticketId}</Typography>
+          <Typography variant="caption" color="text.secondary">Show this QR code at the entrance for check-in.</Typography>
+        </Box>
+      </Box>
+    </Card>
+  );
+}
+
+export function EventDetailPage({ id }) {
+  const state = useEventState();
+  const [, setTick] = useState(0);
+  const [commentText, setCommentText] = useState("");
+  const [userComments, setUserComments] = useState(() => load("evofy-comments", {})[id] || []);
+  const event = getEvents().find((e) => e.id === id);
+  if (!event) {
+    return <EmptyState icon="🔍" title="Event not found" text="This event may have been deleted."
+      actionLabel="Browse Events" href="#/explore" />;
+  }
+  const isJoined = state.joined.includes(event.id);
+  const isLiked = state.liked.includes(event.id);
+  const mine = isMine(event.id);
+  const comments = [...seedComments(event), ...userComments];
+  const addComment = () => {
+    if (!commentText.trim()) { toast("Write a comment first"); return; }
+    const all = load("evofy-comments", {});
+    const next = [...(all[id] || []), { name: "You", text: commentText.trim(), when: "Just now" }];
+    all[id] = next; save("evofy-comments", all);
+    setUserComments(next); setCommentText("");
+    toast("Comment posted 💬");
+  };
+  return (
+    <Box sx={{ maxWidth: 900, mx: "auto" }}>
+      <Button href="#/home" sx={{ mb: 2 }}>← Back to events</Button>
+      <Card sx={{ overflow: "hidden", p: 0, m: 0 }}>
+        {event.image ? (
+          <CardMedia component="img" height="320" image={event.image} alt={event.title} />
+        ) : (
+          <Box sx={{ height: 240, background: "linear-gradient(135deg,#7b2ff7,#f107a3)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 800, fontSize: 30 }}>{event.category}</Box>
+        )}
+        <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1.5 }}>
+            <Chip label={event.category} color="primary" />
+            <Chip label={countdown(event.date)} variant="outlined" />
+            <Chip label={priceLabel(event)} color={event.price > 0 ? "warning" : "success"} sx={{ fontWeight: 700 }} />
+            {mine && <Chip label="Created by you" color="secondary" />}
+          </Box>
+          <Typography variant="h4" sx={{ fontWeight: 800 }}>{event.title}</Typography>
+          <Typography color="text.secondary" sx={{ mt: 1 }}>
+            📅 {fmtDate(event.date)} · {event.time} &nbsp;·&nbsp; 📍 {event.venue}
+          </Typography>
+          <Typography color="text.secondary">
+            👥 {event.attendees + (isJoined ? 1 : 0)} attending · ⭐ {event.rating} · Organised by {event.organizer}
+          </Typography>
+          <CapacityBar event={event} isJoined={isJoined} />
+          <Typography sx={{ mt: 2.5 }}>{event.description}</Typography>
+
+          <Typography variant="h6" sx={{ fontWeight: 800, mt: 3.5, mb: 1 }}>Agenda</Typography>
+          {(event.agenda || []).map((a, i) => (
+            <Typography key={i} sx={{ mb: 0.75 }}>•&nbsp; {a}</Typography>
+          ))}
+
+          <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mt: 3.5 }}>
+            <Button variant={isJoined ? "outlined" : "contained"} size="large"
+              disabled={seatsLeft(event, isJoined) === 0 && !isJoined}
+              onClick={() => state.toggleJoin(event)}>
+              {isJoined ? "Registered ✓ (tap to cancel)" : "Register for this Event"}
+            </Button>
+            <Button variant="outlined" size="large" onClick={() => state.toggleLike(event)}
+              startIcon={isLiked ? <FavoriteIcon color="error" /> : <FavoriteBorderIcon />}>
+              {event.likes + (isLiked ? 1 : 0)}
+            </Button>
+            <Button variant="outlined" size="large" onClick={() => shareEvent(event)}>Share</Button>
+            <Button variant="outlined" size="large" onClick={() => addToCalendar(event)}>Add to Calendar</Button>
+          </Box>
+
+          {mine && (
+            <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mt: 2 }}>
+              <Button variant="outlined" href={`#/edit/${event.id}`}>Edit Event</Button>
+              <Button variant="outlined" onClick={() => duplicateMyEvent(event, () => setTick((t) => t + 1))}>Duplicate</Button>
+              <Button variant="outlined" color="error"
+                onClick={() => deleteMyEvent(event, () => { window.location.hash = "/my-events"; })}>Delete Event</Button>
+            </Box>
+          )}
+
+          {isJoined && <TicketPass event={event} />}
+
+          <Divider sx={{ my: 4 }} />
+          <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Discussion ({comments.length})</Typography>
+          {comments.map((c, i) => (
+            <Box key={i} sx={{ display: "flex", gap: 1.5, mb: 2 }}>
+              <Avatar sx={{ width: 36, height: 36, fontSize: 14 }}>{c.name.charAt(0)}</Avatar>
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>{c.name}
+                  <Typography component="span" variant="caption" color="text.secondary"> · {c.when}</Typography>
+                </Typography>
+                <Typography variant="body2">{c.text}</Typography>
+              </Box>
+            </Box>
+          ))}
+          <Box sx={{ display: "flex", gap: 1.5, mt: 2, flexWrap: "wrap" }}>
+            <TextField label="Add a comment" value={commentText} onChange={(e) => setCommentText(e.target.value)}
+              sx={{ flex: 1, minWidth: 240 }} onKeyDown={(e) => { if (e.key === "Enter") addComment(); }} />
+            <Button variant="contained" onClick={addComment}>Post Comment</Button>
+          </Box>
+        </CardContent>
+      </Card>
+    </Box>
+  );
+}
+
+/* ---------------- My Events ---------------- */
+
+export function MyEventsPage() {
+  const state = useEventState();
+  const [, setTick] = useState(0);
+  const refresh = () => setTick((t) => t + 1);
+  const all = getEvents();
+  const registered = all.filter((e) => state.joined.includes(e.id));
+  const created = getCreated();
+  const liked = all.filter((e) => state.liked.includes(e.id));
+  return (
+    <Box>
+      <Typography variant="h4" sx={{ fontWeight: 800 }}>My Events</Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
+        {registered.length} registered · {created.length} created by you · {liked.length} liked
+      </Typography>
+
+      <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>🎟️ Registered Events</Typography>
+      {registered.length === 0 ? (
+        <EmptyState icon="🎟️" title="No registrations yet" text="Register for an event and your QR ticket pass will appear on its page."
+          actionLabel="Explore Events" href="#/explore" />
+      ) : <Feed title="" subtitle="" events={registered} state={state} />}
+
+      <Typography variant="h6" sx={{ fontWeight: 800, mt: 5, mb: 2 }}>🛠️ Created by Me</Typography>
+      {created.length === 0 ? (
+        <EmptyState icon="✨" title="You haven't created an event yet" text="Publish your first event — it appears instantly across Evofy."
+          actionLabel="Create an Event" href="#/create-feed" />
+      ) : (
+        <Grid container spacing={3}>
+          {created.map((e) => (
+            <Grid item xs={12} sm={6} lg={4} key={e.id}>
+              <EventCard event={e} state={state} />
+              <Box sx={{ display: "flex", gap: 1, mt: 1, flexWrap: "wrap" }}>
+                <Button size="small" variant="outlined" href={`#/edit/${e.id}`}>Edit</Button>
+                <Button size="small" variant="outlined" onClick={() => duplicateMyEvent(e, refresh)}>Duplicate</Button>
+                <Button size="small" variant="outlined" color="error" onClick={() => deleteMyEvent(e, refresh)}>Delete</Button>
+              </Box>
+            </Grid>
+          ))}
+        </Grid>
+      )}
+
+      {liked.length > 0 && (
+        <>
+          <Typography variant="h6" sx={{ fontWeight: 800, mt: 5, mb: 2 }}>❤️ Liked Events</Typography>
+          <Feed title="" subtitle="" events={liked} state={state} />
+        </>
+      )}
+    </Box>
+  );
+}
+
+/* ---------------- Calendar ---------------- */
+
+export function CalendarPage() {
+  const events = getEvents();
+  const first = [...events].sort((a, b) => a.date.localeCompare(b.date))[0];
+  const [cursor, setCursor] = useState(() => {
+    const d = first ? new Date(first.date + "T00:00:00") : new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const year = cursor.getFullYear(), month = cursor.getMonth();
+  const startDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const byDate = {};
+  events.forEach((e) => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+  const cells = [...Array(startDay).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  const monthName = cursor.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  return (
+    <Box>
+      <Typography variant="h4" sx={{ fontWeight: 800 }}>Event Calendar</Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>Click an event to open its details and register.</Typography>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
+        <Button variant="outlined" onClick={() => setCursor(new Date(year, month - 1, 1))}>‹ Prev Month</Button>
+        <Typography variant="h6" sx={{ fontWeight: 800 }}>{monthName}</Typography>
+        <Button variant="outlined" onClick={() => setCursor(new Date(year, month + 1, 1))}>Next Month ›</Button>
+        <Button onClick={() => { const n = new Date(); setCursor(new Date(n.getFullYear(), n.getMonth(), 1)); }}>Today</Button>
+      </Box>
+      <Grid container spacing={1}>
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+          <Grid item xs={12 / 7} key={d}><Typography align="center" sx={{ fontWeight: 700 }}>{d}</Typography></Grid>
+        ))}
+        {cells.map((day, i) => {
+          const dateStr = day ? `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` : null;
+          const dayEvents = dateStr ? (byDate[dateStr] || []) : [];
+          return (
+            <Grid item xs={12 / 7} key={i}>
+              <Card sx={{
+                minHeight: 104, p: 1, m: 0,
+                outline: dateStr === todayStr ? "2px solid" : "none", outlineColor: "primary.main",
+                opacity: day ? 1 : 0.35,
+              }}>
+                <Typography variant="body2" sx={{ fontWeight: dateStr === todayStr ? 800 : 600 }}>
+                  {day || ""}{dateStr === todayStr ? " · Today" : ""}
+                </Typography>
+                {dayEvents.map((e) => (
+                  <Chip key={e.id} label={e.title} size="small" color="primary" onClick={() => goEvent(e.id)}
+                    sx={{ mt: 0.75, maxWidth: "100%", cursor: "pointer", "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }} />
+                ))}
+              </Card>
+            </Grid>
+          );
+        })}
+      </Grid>
+    </Box>
+  );
+}
+
+/* ---------------- Organiser analytics ---------------- */
+
+const simulatedAttendees = (events, joined) => {
+  const rows = [];
+  events.forEach((e) => {
+    const seed = e.id.split("").reduce((s, c) => s + c.charCodeAt(0), 0);
+    const count = Math.min(4, Math.max(1, Math.round(e.attendees / 120)));
+    for (let i = 0; i < count; i++) {
+      rows.push({ name: NAMES[(seed + i * 3) % NAMES.length], event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-${1000 + seed + i}`, status: "Registered" });
+    }
+    if (joined.includes(e.id)) {
+      rows.push({ name: "Winol Fernandes (You)", event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-WINOL`, status: "Registered" });
+    }
+  });
+  return rows;
+};
+
+function BarRow({ label, value, max, suffix }) {
+  return (
+    <Box sx={{ mb: 1.75 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>{label}</Typography>
+        <Typography variant="body2" color="text.secondary">{value.toLocaleString("en-IN")}{suffix || ""}</Typography>
+      </Box>
+      <LinearProgress variant="determinate" value={max ? Math.round((value / max) * 100) : 0}
+        sx={{ height: 12, borderRadius: 6, mt: 0.5 }} />
+    </Box>
+  );
+}
+
+export function AnalyticsPage() {
+  const state = useEventState();
+  const events = getEvents();
+  const totalReg = events.reduce((s, e) => s + e.attendees + (state.joined.includes(e.id) ? 1 : 0), 0);
+  const totalLikes = events.reduce((s, e) => s + e.likes + (state.liked.includes(e.id) ? 1 : 0), 0);
+  const avgRating = (events.reduce((s, e) => s + e.rating, 0) / events.length).toFixed(1);
+  const revenue = events.reduce((s, e) => s + e.price * e.attendees, 0);
+  const byCategory = CATEGORIES.map((c) => ({
+    label: c,
+    value: events.filter((e) => e.category === c).reduce((s, e) => s + e.attendees, 0),
+  })).filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
+  const topEvents = [...events].sort((a, b) => b.attendees - a.attendees).slice(0, 5);
+  const attendees = simulatedAttendees(events, state.joined);
+  const kpis = [
+    { label: "Total Events", value: events.length, icon: "🎫" },
+    { label: "Total Registrations", value: totalReg.toLocaleString("en-IN"), icon: "👥" },
+    { label: "Total Likes", value: totalLikes.toLocaleString("en-IN"), icon: "❤️" },
+    { label: "Average Rating", value: `${avgRating} ⭐`, icon: "📊" },
+    { label: "Ticket Revenue (est.)", value: `₹${revenue.toLocaleString("en-IN")}`, icon: "💰" },
+    { label: "Your Registrations", value: state.joined.length, icon: "🎟️" },
+  ];
+  const csvEscape = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const exportAttendees = () => {
+    const rows = [["Name", "Event", "Date", "Ticket ID", "Status"],
+      ...attendees.map((a) => [a.name, a.event, a.date, a.ticket, a.status])];
+    download("evofy-attendees.csv", rows.map((r) => r.map(csvEscape).join(",")).join("\n"), "text/csv");
+    toast("Attendees CSV downloaded ⬇️");
+  };
+  const exportEvents = () => {
+    const rows = [["Event", "Category", "Date", "Venue", "Price", "Capacity", "Registrations", "Likes", "Rating"],
+      ...events.map((e) => [e.title, e.category, e.date, e.venue, e.price, e.capacity, e.attendees, e.likes, e.rating])];
+    download("evofy-events.csv", rows.map((r) => r.map(csvEscape).join(",")).join("\n"), "text/csv");
+    toast("Events CSV downloaded ⬇️");
+  };
+  return (
+    <Box>
+      <Typography variant="h4" sx={{ fontWeight: 800 }}>Organiser Analytics</Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>How events on Evofy are performing — registrations, ratings and revenue.</Typography>
+      <Grid container spacing={3} sx={{ mb: 1 }}>
+        {kpis.map((k) => (
+          <Grid item xs={6} md={4} lg={2} key={k.label}>
+            <Card sx={{ textAlign: "center", height: "100%" }}>
+              <CardContent>
+                <Typography sx={{ fontSize: 28 }}>{k.icon}</Typography>
+                <Typography variant="h5" sx={{ fontWeight: 800 }}>{k.value}</Typography>
+                <Typography variant="body2" color="text.secondary">{k.label}</Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Card sx={{ height: "100%" }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Registrations by Category</Typography>
+              {byCategory.map((x) => <BarRow key={x.label} label={x.label} value={x.value} max={byCategory[0].value} />)}
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Card sx={{ height: "100%" }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Top Events by Registrations</Typography>
+              {topEvents.map((e) => <BarRow key={e.id} label={e.title} value={e.attendees} max={topEvents[0].attendees} />)}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+      <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mt: 4, mb: 2 }}>
+        <Button variant="contained" onClick={exportAttendees}>Download Attendees CSV</Button>
+        <Button variant="outlined" onClick={exportEvents}>Download Events CSV</Button>
+      </Box>
+      <Typography variant="h6" sx={{ fontWeight: 800, mb: 1.5 }}>Attendees</Typography>
+      <Card sx={{ overflowX: "auto", p: 0, m: 0 }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
+              <TableCell sx={{ fontWeight: 700 }}>Event</TableCell>
+              <TableCell sx={{ fontWeight: 700 }}>Date</TableCell>
+              <TableCell sx={{ fontWeight: 700 }}>Ticket ID</TableCell>
+              <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {attendees.map((a, i) => (
+              <TableRow key={i}>
+                <TableCell>{a.name}</TableCell><TableCell>{a.event}</TableCell>
+                <TableCell>{fmtDate(a.date)}</TableCell><TableCell>{a.ticket}</TableCell>
+                <TableCell><Chip label={a.status} size="small" color="success" /></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
+        Sample attendee names are simulated for the demo; your own registrations are marked “(You)”.
+      </Typography>
+    </Box>
+  );
+}
+
+/* ---------------- Communities & info pages ---------------- */
+
 export function CommunitiesPage() {
   const [joinedComm, setJoinedComm] = useState(() => load("evofy-communities", []));
   const toggle = (name) => {
-    const next = joinedComm.includes(name) ? joinedComm.filter((x) => x !== name) : [...joinedComm, name];
+    const isJoined = joinedComm.includes(name);
+    const next = isJoined ? joinedComm.filter((x) => x !== name) : [...joinedComm, name];
     setJoinedComm(next); save("evofy-communities", next);
+    toast(isJoined ? `Left ${name}` : `Joined ${name} 🎉`);
   };
   return (
     <Box>
@@ -251,7 +914,7 @@ export const RulesPage = () => (
 export const PrivacyPage = () => (
   <InfoPage title="Privacy Policy" lines={[
     "Evofy is a demo event management system built by Winol Fernandes.",
-    "Events you create, join or like are stored only in your own browser (localStorage) — nothing is sent to a server.",
+    "Events you create, join or like, your comments and theme preference are stored only in your own browser (localStorage) — nothing is sent to a server.",
     "No personal data is collected, tracked or shared with third parties.",
     "Clearing your browser storage removes all locally saved Evofy data.",
   ]} />

@@ -8,6 +8,8 @@ import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNone
 // import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 
 import {
   AppBar,
@@ -32,9 +34,11 @@ const Header = (props) => {
 
    // Sample notification data
    const notificationsData = [
-    { id: 1, title: "🚀 Word Adventure Awaits", description: "Discover Hidden Puzzles Quickly!", time: "4m" },
-    { id: 2, title: "📅 Instagram", description: "", time: "1h" },
+    { id: 1, title: "🚀 HackMangaluru registrations open", description: "24-hour hackathon at St. Agnes College", time: "4m" },
+    { id: 2, title: "🎓 Career Fair & Internship Expo", description: "25+ companies hiring interns", time: "1h" },
   ];
+   let ticketCount = 0;
+   try { ticketCount = (JSON.parse(localStorage.getItem("evofy-joined")) || []).length; } catch {}
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -159,7 +163,10 @@ const Header = (props) => {
         {/* ------------------------------------------- */}
         {/* Notifications Dropdown */}
         {/* ------------------------------------------- */}
-        <IconButton color="inherit" onClick={handleClick}>
+        <IconButton color="inherit" aria-label="Toggle dark mode" title="Dark mode" onClick={props.toggleDark}>
+          {props.dark ? <LightModeOutlinedIcon width="20" height="20" /> : <DarkModeOutlinedIcon width="20" height="20" />}
+        </IconButton>
+        <IconButton color="inherit" aria-label="Notifications" onClick={handleClick}>
         <Badge badgeContent={notificationsData.length} color="error">
           <NotificationsNoneOutlinedIcon width="20" height="20" />
         </Badge>
@@ -246,12 +253,12 @@ const Header = (props) => {
           }}
         >
           <MenuItem onClick={go("/explore")}>Browse events</MenuItem>
-          <MenuItem onClick={go("/create-feed")}>Manage my events</MenuItem>
+          <MenuItem onClick={go("/my-events")}>Manage my events</MenuItem>
           <Divider />
-          <MenuItem onClick={go("/popular")}>Tickets (0)</MenuItem>
-          <MenuItem onClick={go("/best-of-reddit")}>Liked</MenuItem>
+          <MenuItem onClick={go("/my-events")}>My Tickets ({ticketCount})</MenuItem>
+          <MenuItem onClick={go("/my-events")}>Liked events</MenuItem>
           <MenuItem onClick={go("/communities")}>Following</MenuItem>
-          <MenuItem onClick={go("/explore")}>Interests</MenuItem>
+          <MenuItem onClick={go("/analytics")}>Organiser analytics</MenuItem>
           <Divider />
           <MenuItem onClick={go("/privacy")}>
             <ListItemIcon>
