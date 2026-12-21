@@ -120,7 +120,9 @@ const App = () => {
   const cleanPath = path.split("?")[0];
   useEffect(() => {
     if (!user && cleanPath !== "/login") window.location.hash = "/login";
-    else if (user && cleanPath === "/login") window.location.hash = "/home";
+    else if (user && cleanPath === "/login" && currentPath() === "/login") {
+      window.location.hash = user.role === "admin" ? "/admin" : "/home";
+    }
   }, [user, cleanPath]);
 
   const { Page, props } = resolvePage(path);
