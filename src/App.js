@@ -9,6 +9,7 @@ import {
   HomePage, PopularPage, ExplorePage, AllPage, CreateEventPage,
   TechFeedPage, CommunitiesPage, BestOfPage, RulesPage, PrivacyPage, TermsPage,
   EventDetailPage, EditEventPage, MyEventsPage, CalendarPage, AnalyticsPage,
+  LoginPage, getSession,
 } from "./views/events/Events";
 
 const Dashboard1 = lazy(() => import("./views/dashboards/Dashboard1.js"));
@@ -50,10 +51,15 @@ const PAGES = {
 const currentPath = () => window.location.hash.replace(/^#/, "") || "/home";
 
 const resolvePage = (path) => {
-  if (PAGES[path]) return { Page: PAGES[path], props: {} };
-  const eventMatch = path.match(/^\/event\/(.+)$/);
+  const [cleanPath, queryString] = path.split("?");
+  if (cleanPath === "/explore" && queryString) {
+    const params = new URLSearchParams(queryString);
+    return { Page: ExplorePage, props: { initialQ: params.get("q") || "", initialCat: params.get("cat") || "All" } };
+  }
+  if (PAGES[cleanPath]) return { Page: PAGES[cleanPath], props: {} };
+  const eventMatch = cleanPath.match(/^\/event\/(.+)$/);
   if (eventMatch) return { Page: EventDetailPage, props: { id: decodeURIComponent(eventMatch[1]) } };
-  const editMatch = path.match(/^\/edit\/(.+)$/);
+  const editMatch = cleanPath.match(/^\/edit\/(.+)$/);
   if (editMatch) return { Page: EditEventPage, props: { id: decodeURIComponent(editMatch[1]) } };
   return { Page: HomePage, props: {} };
 };
@@ -64,6 +70,7 @@ const App = () => {
     try { return localStorage.getItem("evofy-dark") === "1"; } catch { return false; }
   });
   const [toastMsg, setToastMsg] = useState("");
+  const [user, setUser] = useState(() => getSession());
 
   useEffect(() => {
     const onHashChange = () => {
@@ -71,11 +78,14 @@ const App = () => {
       window.scrollTo(0, 0);
     };
     const onToast = (e) => setToastMsg(String(e.detail || ""));
+    const onAuth = () => setUser(getSession());
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("evofy-toast", onToast);
+    window.addEventListener("evofy-auth", onAuth);
     return () => {
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("evofy-toast", onToast);
+      window.removeEventListener("evofy-auth", onAuth);
     };
   }, []);
 
@@ -101,15 +111,26 @@ const App = () => {
     },
   }), [dark]);
 
+  const cleanPath = path.split("?")[0];
+  useEffect(() => {
+    if (!user && cleanPath !== "/login") window.location.hash = "/login";
+    else if (user && cleanPath === "/login") window.location.hash = "/home";
+  }, [user, cleanPath]);
+
   const { Page, props } = resolvePage(path);
+  const showLogin = !user || cleanPath === "/login";
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <FullLayout dark={dark} toggleDark={toggleDark}>
-        <Suspense key={path} fallback={<Spinner />}>
-          <Page key={path} {...props} />
-        </Suspense>
-      </FullLayout>
+      {showLogin ? (
+        <LoginPage dark={dark} toggleDark={toggleDark} />
+      ) : (
+        <FullLayout dark={dark} toggleDark={toggleDark}>
+          <Suspense key={path} fallback={<Spinner />}>
+            <Page key={path} {...props} />
+          </Suspense>
+        </FullLayout>
+      )}
       <Snackbar
         open={!!toastMsg}
         autoHideDuration={3200}

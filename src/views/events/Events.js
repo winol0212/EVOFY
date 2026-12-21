@@ -1,9 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  Avatar, Box, Button, Card, CardActions, CardContent, CardMedia, Chip,
-  Divider, Grid, LinearProgress, MenuItem, Table, TableBody, TableCell,
+  Alert, Avatar, Box, Button, Card, CardActions, CardContent, CardMedia, Chip,
+  Divider, Grid, IconButton, InputAdornment, LinearProgress, MenuItem, Table, TableBody, TableCell,
   TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import SearchIcon from "@mui/icons-material/Search";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import { QRCodeSVG } from "qrcode.react";
@@ -19,6 +24,32 @@ const CATEGORIES = ["Tech", "Cultural", "Sports", "Workshop", "College", "Music"
 
 export const toast = (message) => {
   window.dispatchEvent(new CustomEvent("evofy-toast", { detail: message }));
+};
+
+/* ---------------- Demo auth ---------------- */
+export const DEMO_USER = { name: "Demo User", email: "demo@evofy.app", password: "evofy123" };
+const SESSION_KEY = "evofy-session";
+export const getSession = () => {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw === null) return { name: DEMO_USER.name, email: DEMO_USER.email }; // first visit: signed in as demo
+    if (raw === "out") return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.email ? parsed : null;
+  } catch { return { name: DEMO_USER.name, email: DEMO_USER.email }; }
+};
+const notifyAuth = () => window.dispatchEvent(new CustomEvent("evofy-auth"));
+export const loginDemo = (email, password) => {
+  if (String(email).trim().toLowerCase() === DEMO_USER.email && password === DEMO_USER.password) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ name: DEMO_USER.name, email: DEMO_USER.email })); } catch {}
+    notifyAuth();
+    return true;
+  }
+  return false;
+};
+export const logoutDemo = () => {
+  try { localStorage.setItem(SESSION_KEY, "out"); } catch {}
+  notifyAuth();
 };
 
 const SEED = [
@@ -151,15 +182,27 @@ function EventCard({ event, state }) {
   const isLiked = state.liked.includes(event.id);
   const full = seatsLeft(event, isJoined) === 0 && !isJoined;
   return (
-    <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <Box sx={{ position: "relative", cursor: "pointer" }} onClick={() => goEvent(event.id)}>
+    <Card sx={{ height: "100%", display: "flex", flexDirection: "column", borderRadius: 3,
+        transition: "transform .25s ease, box-shadow .25s ease",
+        "&:hover": { transform: "translateY(-6px)", boxShadow: 6 },
+        "&:hover img": { transform: "scale(1.07)" } }}>
+      <Box sx={{ position: "relative", cursor: "pointer", overflow: "hidden" }} onClick={() => goEvent(event.id)}>
         {event.image ? (
-          <CardMedia component="img" height="160" image={event.image} alt={event.title} />
+          <CardMedia component="img" height="160" image={event.image} alt={event.title} sx={{ transition: "transform .4s ease" }} />
         ) : (
           <Box sx={{ height: 160, background: "linear-gradient(135deg,#7b2ff7,#f107a3)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 22, p: 2, textAlign: "center" }}>{event.category}</Box>
         )}
         <Chip label={priceLabel(event)} size="small" color={event.price > 0 ? "warning" : "success"}
           sx={{ position: "absolute", top: 10, right: 10, fontWeight: 700 }} />
+        <Box sx={{ position: "absolute", top: 10, left: 10, bgcolor: "rgba(255,255,255,.94)", color: "#1a1a2e",
+            borderRadius: 2, px: 1.2, py: 0.4, textAlign: "center", lineHeight: 1.1, boxShadow: 2 }}>
+          <Typography sx={{ fontWeight: 800, fontSize: 17 }}>
+            {new Date(event.date + "T00:00:00").getDate()}
+          </Typography>
+          <Typography sx={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>
+            {new Date(event.date + "T00:00:00").toLocaleDateString("en-IN", { month: "short" })}
+          </Typography>
+        </Box>
       </Box>
       <CardContent sx={{ flexGrow: 1 }}>
         <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1 }}>
@@ -279,14 +322,113 @@ function HeroCarousel({ events, state }) {
   );
 }
 
+function SectionHeading({ title, subtitle, viewAllHref }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 2, mt: 5, mb: 2.5, flexWrap: "wrap" }}>
+      <Box>
+        <Typography variant="h5" sx={{ fontWeight: 800 }}>{title}</Typography>
+        {subtitle && <Typography color="text.secondary" variant="body2">{subtitle}</Typography>}
+      </Box>
+      {viewAllHref && <Button href={viewAllHref} sx={{ fontWeight: 700 }}>View all →</Button>}
+    </Box>
+  );
+}
+
 export function HomePage() {
   const state = useEventState();
+  const [query, setQuery] = useState("");
   const events = [...getEvents()].sort((a, b) => a.date.localeCompare(b.date));
+  const trending = [...events].sort((a, b) => (b.attendees + b.likes) - (a.attendees + a.likes)).slice(0, 6);
+  const upcoming = events.slice(0, 6);
+  const totalAttendees = events.reduce((sum, e) => sum + e.attendees, 0);
+  const avgRating = events.length ? (events.reduce((sum, e) => sum + Number(e.rating || 0), 0) / events.length).toFixed(1) : "—";
+  const stats = [
+    { value: events.length, label: "Live events" },
+    { value: `${totalAttendees.toLocaleString("en-IN")}+`, label: "Attendees" },
+    { value: COMMUNITIES.length, label: "Communities" },
+    { value: `⭐ ${avgRating}`, label: "Avg. rating" },
+  ];
+  const submitSearch = () => {
+    window.location.hash = query.trim() ? `/explore?q=${encodeURIComponent(query.trim())}` : "/explore";
+  };
   return (
-    <Box>
+    <Box sx={{ maxWidth: "100%", overflowX: "hidden" }}>
+      {/* Gradient hero */}
+      <Box sx={{
+        borderRadius: 4, color: "#fff", mb: 4, overflow: "hidden", position: "relative",
+        background: "linear-gradient(120deg,#1b2a6b 0%,#5b2ee5 45%,#e91e8c 100%)",
+        p: { xs: 3, md: 5 },
+      }}>
+        <Chip label="🎉 Mangaluru's event platform" sx={{ bgcolor: "rgba(255,255,255,.18)", color: "#fff", fontWeight: 700, mb: 2 }} />
+        <Typography variant="h3" sx={{ fontWeight: 900, lineHeight: 1.1, fontSize: { xs: 30, md: 44 }, maxWidth: 640 }}>
+          Discover events you'll love, near you.
+        </Typography>
+        <Typography sx={{ mt: 1.5, opacity: 0.92, maxWidth: 560 }}>
+          Hackathons, fests, workshops, sports and gigs — register in one tap and get your QR ticket pass instantly.
+        </Typography>
+        <Box sx={{ display: "flex", gap: 1.5, mt: 3, flexWrap: "wrap", maxWidth: 640 }}>
+          <TextField
+            value={query} onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") submitSearch(); }}
+            placeholder="Search events, venues, organisers…"
+            InputProps={{ startAdornment: (<InputAdornment position="start"><SearchIcon /></InputAdornment>) }}
+            sx={{ flex: 1, minWidth: 220, bgcolor: "#fff", borderRadius: 2,
+              "& .MuiOutlinedInput-root": { borderRadius: 2, color: "#1a1a2e" } }}
+          />
+          <Button variant="contained" size="large" onClick={submitSearch}
+            sx={{ bgcolor: "#ffb300", color: "#1a1a2e", fontWeight: 800, px: 3.5,
+              "&:hover": { bgcolor: "#ffa000" } }}>
+            Search
+          </Button>
+        </Box>
+        <Box sx={{ display: "flex", gap: 1, mt: 2.5, flexWrap: "wrap" }}>
+          {CATEGORIES.map((c) => (
+            <Chip key={c} label={c} clickable
+              onClick={() => { window.location.hash = `/explore?cat=${encodeURIComponent(c)}`; }}
+              sx={{ bgcolor: "rgba(255,255,255,.16)", color: "#fff", fontWeight: 700,
+                "&:hover": { bgcolor: "rgba(255,255,255,.32)" } }} />
+          ))}
+        </Box>
+        <Grid container spacing={2} sx={{ mt: 3.5, maxWidth: 760 }}>
+          {stats.map((st) => (
+            <Grid item xs={6} sm={3} key={st.label}>
+              <Box sx={{ bgcolor: "rgba(255,255,255,.14)", borderRadius: 3, p: 2, textAlign: "center",
+                  backdropFilter: "blur(4px)" }}>
+                <Typography variant="h5" sx={{ fontWeight: 900 }}>{st.value}</Typography>
+                <Typography variant="body2" sx={{ opacity: 0.9 }}>{st.label}</Typography>
+              </Box>
+            </Grid>
+          ))}
+        </Grid>
+      </Box>
+
+      <SectionHeading title="⭐ Featured Events" subtitle="Hand-picked highlights happening soon" viewAllHref="#/best-of-reddit" />
       <HeroCarousel events={events} state={state} />
-      <Feed title="Home — Upcoming Events" subtitle="Events happening around Mangaluru. Join one, or create your own from the sidebar."
-        events={events} state={state} />
+
+      <SectionHeading title="🔥 Trending Now" subtitle="Most attended and most liked by the community" viewAllHref="#/popular" />
+      <Box sx={{ display: "flex", gap: 3, overflowX: "auto", pb: 2, scrollSnapType: "x mandatory",
+          "&::-webkit-scrollbar": { height: 8 } }}>
+        {trending.map((e) => (
+          <Box key={e.id} sx={{ minWidth: { xs: 272, sm: 330 }, maxWidth: 360, flex: "0 0 auto", scrollSnapAlign: "start" }}>
+            <EventCard event={e} state={state} />
+          </Box>
+        ))}
+      </Box>
+
+      <SectionHeading title="📅 Upcoming Events" subtitle="Coming up next around Mangaluru — join one, or create your own" viewAllHref="#/all" />
+      <Feed title="" subtitle="" events={upcoming} state={state} />
+
+      <Box sx={{ mt: 6, borderRadius: 4, p: { xs: 3, md: 4 }, textAlign: "center", color: "#fff",
+          background: "linear-gradient(120deg,#e91e8c,#5b2ee5)" }}>
+        <Typography variant="h5" sx={{ fontWeight: 900 }}>Organising something?</Typography>
+        <Typography sx={{ mt: 1, opacity: 0.94 }}>
+          Publish your event on Evofy in under a minute and track registrations with organiser analytics.
+        </Typography>
+        <Button variant="contained" size="large" href="#/create-feed"
+          sx={{ mt: 2.5, bgcolor: "#fff", color: "#5b2ee5", fontWeight: 800, "&:hover": { bgcolor: "#f1eaff" } }}>
+          Create an Event
+        </Button>
+      </Box>
     </Box>
   );
 }
@@ -305,9 +447,9 @@ export const BestOfPage = () => (
     events={[...getEvents()].sort((a, b) => b.rating - a.rating || b.likes - a.likes)} />
 );
 
-export function ExplorePage() {
-  const [q, setQ] = useState("");
-  const [cat, setCat] = useState("All");
+export function ExplorePage({ initialQ = "", initialCat = "All" }) {
+  const [q, setQ] = useState(initialQ);
+  const [cat, setCat] = useState(CATEGORIES.includes(initialCat) ? initialCat : "All");
   const [when, setWhen] = useState("Any time");
   const [price, setPrice] = useState("All prices");
   const [sort, setSort] = useState("Date");
@@ -487,8 +629,9 @@ const seedComments = (event) => [
 ];
 
 function TicketPass({ event }) {
-  const ticketId = `EVOFY-${event.id.toUpperCase()}-WINOL`;
-  const payload = JSON.stringify({ ticket: ticketId, event: event.title, date: event.date, time: event.time, venue: event.venue, attendee: "Winol Fernandes" });
+  const attendee = (getSession() || DEMO_USER).name;
+  const ticketId = `EVOFY-${event.id.toUpperCase()}-DEMO`;
+  const payload = JSON.stringify({ ticket: ticketId, event: event.title, date: event.date, time: event.time, venue: event.venue, attendee });
   return (
     <Card sx={{ mt: 3, p: 3, border: "2px dashed", borderColor: "primary.main" }}>
       <Typography variant="h6" sx={{ fontWeight: 800 }}>🎟️ Your Ticket Pass</Typography>
@@ -500,7 +643,7 @@ function TicketPass({ event }) {
           <Typography sx={{ fontWeight: 700 }}>{event.title}</Typography>
           <Typography variant="body2" color="text.secondary">📅 {fmtDate(event.date)} · {event.time}</Typography>
           <Typography variant="body2" color="text.secondary">📍 {event.venue}</Typography>
-          <Typography variant="body2" color="text.secondary">Attendee: Winol Fernandes</Typography>
+          <Typography variant="body2" color="text.secondary">Attendee: {attendee}</Typography>
           <Typography variant="body2" sx={{ fontFamily: "monospace", mt: 1 }}>{ticketId}</Typography>
           <Typography variant="caption" color="text.secondary">Show this QR code at the entrance for check-in.</Typography>
         </Box>
@@ -933,3 +1076,115 @@ export const TechFeedPage = () => (
   <Feed title="Tech Events" subtitle="Hackathons, bootcamps and developer meetups."
     events={getEvents().filter((e) => e.category === "Tech" || e.category === "Workshop")} />
 );
+
+/* ---------------- Login ---------------- */
+
+export function LoginPage({ dark, toggleDark }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [touched, setTouched] = useState(false);
+
+  const doLogin = (em, pw) => {
+    setTouched(true);
+    if (!em.trim() || !pw) { setError("Please enter your email and password."); return; }
+    if (loginDemo(em, pw)) {
+      setError("");
+      toast(`Welcome back, ${DEMO_USER.name}! 👋`);
+      window.location.hash = "/home";
+    } else {
+      setError("Invalid email or password. Use the demo credentials shown below.");
+    }
+  };
+  const useDemo = () => { setEmail(DEMO_USER.email); setPassword(DEMO_USER.password); setError(""); };
+
+  return (
+    <Box sx={{
+      minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
+      p: { xs: 2, md: 4 }, position: "relative",
+      background: dark
+        ? "linear-gradient(130deg,#0d1020 0%,#241452 55%,#4a0e33 100%)"
+        : "linear-gradient(130deg,#1b2a6b 0%,#5b2ee5 50%,#e91e8c 100%)",
+    }}>
+      {toggleDark && (
+        <IconButton onClick={toggleDark} aria-label="Toggle dark mode" title="Dark mode"
+          sx={{ position: "absolute", top: 16, right: 16, color: "#fff", bgcolor: "rgba(255,255,255,.16)",
+            "&:hover": { bgcolor: "rgba(255,255,255,.3)" } }}>
+          {dark ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
+        </IconButton>
+      )}
+      <Card sx={{ width: "100%", maxWidth: 880, borderRadius: 4, overflow: "hidden", p: 0, m: 0, boxShadow: 10 }}>
+        <Grid container>
+          <Grid item xs={12} md={5} sx={{
+            color: "#fff", p: { xs: 3, md: 4.5 }, display: "flex", flexDirection: "column", justifyContent: "center",
+            backgroundImage: `linear-gradient(180deg, rgba(20,16,70,.55), rgba(90,10,60,.82)), url(${img1})`,
+            backgroundSize: "cover", backgroundPosition: "center",
+          }}>
+            <Typography variant="h3" sx={{ fontWeight: 900 }}>Evofy</Typography>
+            <Typography sx={{ mt: 1, opacity: 0.95 }}>
+              Event Management System — discover, register and manage events around Mangaluru.
+            </Typography>
+            <Box sx={{ mt: 3 }}>
+              <Typography variant="body2" sx={{ opacity: 0.95 }}>🎟️ QR ticket passes</Typography>
+              <Typography variant="body2" sx={{ opacity: 0.95, mt: 0.75 }}>📊 Organiser analytics</Typography>
+              <Typography variant="body2" sx={{ opacity: 0.95, mt: 0.75 }}>📅 Calendar &amp; communities</Typography>
+            </Box>
+          </Grid>
+          <Grid item xs={12} md={7} sx={{ p: { xs: 3, md: 4.5 } }}>
+            <Typography variant="h4" sx={{ fontWeight: 800 }}>Welcome back</Typography>
+            <Typography color="text.secondary" sx={{ mb: 3 }}>Log in to continue to Evofy.</Typography>
+            {error && <Alert severity="error" sx={{ mb: 2.5 }}>{error}</Alert>}
+            <TextField
+              label="Email" type="email" fullWidth value={email} autoComplete="email"
+              onChange={(e) => setEmail(e.target.value)}
+              error={touched && !email.trim()} helperText={touched && !email.trim() ? "Email is required" : " "}
+              onKeyDown={(e) => { if (e.key === "Enter") doLogin(email, password); }}
+            />
+            <TextField
+              label="Password" type={showPassword ? "text" : "password"} fullWidth value={password}
+              autoComplete="current-password"
+              onChange={(e) => setPassword(e.target.value)}
+              error={touched && !password} helperText={touched && !password ? "Password is required" : " "}
+              onKeyDown={(e) => { if (e.key === "Enter") doLogin(email, password); }}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? "Hide password" : "Show password"} edge="end">
+                      {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+            <Button variant="contained" size="large" fullWidth sx={{ mt: 1, fontWeight: 800 }}
+              onClick={() => doLogin(email, password)}>
+              Log In
+            </Button>
+            <Box sx={{ mt: 3, p: 2.5, borderRadius: 3, border: "1.5px dashed", borderColor: "primary.main",
+                bgcolor: (theme) => theme.palette.mode === "dark" ? "rgba(77,178,255,.08)" : "rgba(91,46,229,.06)" }}>
+              <Typography sx={{ fontWeight: 800 }}>🧪 Demo credentials</Typography>
+              <Typography variant="body2" sx={{ mt: 1, fontFamily: "monospace" }}>
+                Email: {DEMO_USER.email}
+              </Typography>
+              <Typography variant="body2" sx={{ fontFamily: "monospace" }}>
+                Password: {DEMO_USER.password}
+              </Typography>
+              <Box sx={{ display: "flex", gap: 1.5, mt: 2, flexWrap: "wrap" }}>
+                <Button variant="outlined" onClick={useDemo}>Use demo credentials</Button>
+                <Button variant="contained" color="secondary"
+                  onClick={() => doLogin(DEMO_USER.email, DEMO_USER.password)}>
+                  Login as demo user
+                </Button>
+              </Box>
+            </Box>
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 2.5 }}>
+              Demo account for recruiters and reviewers — no sign-up needed. © 2026 Evofy · Built by Winol Fernandes
+            </Typography>
+          </Grid>
+        </Grid>
+      </Card>
+    </Box>
+  );
+}

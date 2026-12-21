@@ -6,9 +6,19 @@ Evofy is an event management system built with React. It provides a structured d
 
 **▶ Live demo:** [https://evofy-winol.vercel.app](https://evofy-winol.vercel.app)
 
+## Demo Login
+
+The app opens signed in as the demo user. If you log out, use these credentials on the login page:
+
+- **Email:** `demo@evofy.app`
+- **Password:** `evofy123`
+
+(Or tap **Use demo credentials** / **Login as demo user** on the login page.)
+
 ## Features
 
-- **Home hero carousel** — featured events with auto-advance, countdown timers ("Starts in X days"), seats-left capacity bars and Free/₹ price badges
+- **Demo login / logout** — session persisted in localStorage; login page shows the demo credentials with one-tap autofill
+- **Professional home page** — gradient hero with event search, category chips and live stats, featured carousel, Trending Now rail and Upcoming Events, with hover-lift cards, date badges, countdown timers, seats-left capacity bars and Free/₹ price badges
 - Home, Popular, Explore (search + category/date/price filters + sorting), All, Tech Events and Best of Events feeds with seeded Mangaluru events
 - **Event details page** — banner, agenda, venue, capacity, discussion/comments, Share and Add to Calendar (.ics)
 - **QR ticket pass** — register for an event and get a scannable QR ticket; **My Events** lists registered, created and liked events

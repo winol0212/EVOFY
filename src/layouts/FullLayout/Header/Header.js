@@ -26,7 +26,7 @@ import {
   ListItemIcon,
 } from "@mui/material";
 
-import userimg from "../../../assets/images/users/user.jpg";
+import { getSession, logoutDemo, toast } from "../../../views/events/Events";
 
 const Header = (props) => {
   const go = (path) => () => { handleClose(); handleClose4(); window.location.hash = path; };
@@ -37,6 +37,7 @@ const Header = (props) => {
     { id: 1, title: "🚀 HackMangaluru registrations open", description: "24-hour hackathon at St. Agnes College", time: "4m" },
     { id: 2, title: "🎓 Career Fair & Internship Expo", description: "25+ companies hiring interns", time: "1h" },
   ];
+   const sessionUser = getSession();
    let ticketCount = 0;
    try { ticketCount = (JSON.parse(localStorage.getItem("evofy-joined")) || []).length; } catch {}
 
@@ -227,13 +228,25 @@ const Header = (props) => {
             }}
           >
             <Avatar
-              src={userimg}
-              alt={userimg}
+              alt={sessionUser ? sessionUser.name : "Demo User"}
               sx={{
-                width: "30px",
-                height: "30px",
+                width: "34px",
+                height: "34px",
+                bgcolor: "primary.main",
+                fontSize: 13,
+                fontWeight: 700,
               }}
-            />
+            >
+              {sessionUser ? sessionUser.name.split(" ").map((w) => w[0]).join("") : "DU"}
+            </Avatar>
+            <Box sx={{ ml: 1.25, textAlign: "left", display: { xs: "none", md: "block" } }}>
+              <Typography variant="body2" sx={{ fontWeight: 700, lineHeight: 1.15 }}>
+                {sessionUser ? sessionUser.name : "Demo User"}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.15 }}>
+                {sessionUser ? sessionUser.email : "demo@evofy.app"}
+              </Typography>
+            </Box>
           </Box>
         </Button>
         <Menu
@@ -252,6 +265,12 @@ const Header = (props) => {
             },
           }}
         >
+          <Box sx={{ px: 2, py: 1.5 }}>
+            <Typography sx={{ fontWeight: 800 }}>{sessionUser ? sessionUser.name : "Demo User"}</Typography>
+            <Typography variant="body2" color="text.secondary">{sessionUser ? sessionUser.email : "demo@evofy.app"}</Typography>
+            <Typography variant="caption" color="text.secondary">🎟️ {ticketCount} ticket(s) booked</Typography>
+          </Box>
+          <Divider />
           <MenuItem onClick={go("/explore")}>Browse events</MenuItem>
           <MenuItem onClick={go("/my-events")}>Manage my events</MenuItem>
           <Divider />
@@ -266,7 +285,12 @@ const Header = (props) => {
             </ListItemIcon>
             Account settings
           </MenuItem>
-          <MenuItem onClick={go("/home")}>
+          <MenuItem onClick={() => {
+            handleClose(); handleClose4();
+            logoutDemo();
+            toast("Logged out. See you soon! 👋");
+            window.location.hash = "/login";
+          }}>
             <ListItemIcon>
               <LogoutOutlinedIcon fontSize="small" />
             </ListItemIcon>
