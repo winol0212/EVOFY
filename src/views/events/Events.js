@@ -256,7 +256,7 @@ function EventCard({ event, state }) {
   const isLiked = state.liked.includes(event.id);
   const full = seatsLeft(event, isJoined) === 0 && !isJoined;
   return (
-    <Card sx={{ height: "100%", display: "flex", flexDirection: "column", borderRadius: 3,
+    <Card sx={{ height: "100%", width: "100%", m: 0, display: "flex", flexDirection: "column", borderRadius: 3,
         transition: "transform .25s ease, box-shadow .25s ease",
         "&:hover": { transform: "translateY(-6px)", boxShadow: 6 },
         "&:hover img": { transform: "scale(1.07)" } }}>
@@ -297,13 +297,14 @@ function EventCard({ event, state }) {
         </Typography>
         <CapacityBar event={event} isJoined={isJoined} />
       </CardContent>
-      <CardActions sx={{ justifyContent: "space-between", px: 2, pb: 2 }}>
-        <Button variant={isJoined ? "outlined" : "contained"} disabled={full} onClick={() => state.toggleJoin(event)}>
+      <CardActions sx={{ justifyContent: "space-between", px: 2, pb: 2, flexWrap: "wrap", rowGap: 1 }}>
+        <Button variant={isJoined ? "outlined" : "contained"} disabled={full} onClick={() => state.toggleJoin(event)}
+          sx={{ whiteSpace: "nowrap", flexShrink: 0, minHeight: 40 }}>
           {isJoined ? "Registered ✓" : full ? "Housefull" : "Join / Register"}
         </Button>
-        <Box>
-          <Button onClick={() => goEvent(event.id)}>Details</Button>
-          <Button onClick={() => state.toggleLike(event)} startIcon={isLiked ? <FavoriteIcon color="error" /> : <FavoriteBorderIcon />}>
+        <Box sx={{ display: "flex", alignItems: "center", marginLeft: "auto" }}>
+          <Button onClick={() => goEvent(event.id)} sx={{ minHeight: 40 }}>Details</Button>
+          <Button onClick={() => state.toggleLike(event)} sx={{ minHeight: 40 }} startIcon={isLiked ? <FavoriteIcon color="error" /> : <FavoriteBorderIcon />}>
             {event.likes + (isLiked ? 1 : 0)}
           </Button>
         </Box>
@@ -365,7 +366,7 @@ function HeroCarousel({ events, state }) {
         backgroundImage: event.image
           ? `linear-gradient(180deg, rgba(10,10,30,.15), rgba(10,10,30,.88)), url(${event.image})`
           : "linear-gradient(135deg,#7b2ff7,#f107a3)",
-        backgroundSize: "cover", backgroundPosition: "center", p: { xs: 3, md: 5 },
+        backgroundSize: "cover", backgroundPosition: "center", p: { xs: 3, md: 5 }, pb: { xs: 10, sm: 8, md: 5 },
       }}>
         <Box sx={{ maxWidth: 720 }}>
           <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1.5 }}>
@@ -391,7 +392,7 @@ function HeroCarousel({ events, state }) {
           onClick={() => setIdx((idx - 1 + featured.length) % featured.length)}>‹ Prev</Button>
         {featured.map((f, i) => (
           <Box key={f.id} onClick={() => setIdx(i)} aria-label={`Featured ${i + 1}`}
-            sx={{ width: i === idx ? 22 : 10, height: 10, borderRadius: 5, cursor: "pointer",
+            sx={{ width: i === idx ? 24 : 12, height: 12, borderRadius: 6, cursor: "pointer", flexShrink: 0,
               bgcolor: i === idx ? "#fff" : "rgba(255,255,255,.45)", transition: "all .3s" }} />
         ))}
         <Button size="small" variant="contained" color="inherit" aria-label="Next featured event"
@@ -403,12 +404,12 @@ function HeroCarousel({ events, state }) {
 
 function SectionHeading({ title, subtitle, viewAllHref }) {
   return (
-    <Box sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 2, mt: 5, mb: 2.5, flexWrap: "wrap" }}>
-      <Box>
+    <Box sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: { xs: 1, sm: 2 }, mt: 5, mb: 2.5 }}>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography variant="h5" sx={{ fontWeight: 800 }}>{title}</Typography>
         {subtitle && <Typography color="text.secondary" variant="body2">{subtitle}</Typography>}
       </Box>
-      {viewAllHref && <Button href={viewAllHref} sx={{ fontWeight: 700 }}>View all →</Button>}
+      {viewAllHref && <Button href={viewAllHref} sx={{ fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0, minHeight: 40 }}>View all →</Button>}
     </Box>
   );
 }
@@ -449,7 +450,7 @@ export function HomePage() {
           <TextField
             value={query} onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") submitSearch(); }}
-            placeholder="Search events, venues, organisers…"
+            placeholder="Search events or venues…"
             InputProps={{ startAdornment: (<InputAdornment position="start"><SearchIcon /></InputAdornment>) }}
             sx={{ flex: 1, minWidth: 220, bgcolor: "#fff", borderRadius: 2,
               "& .MuiOutlinedInput-root": { borderRadius: 2, color: "#1a1a2e" } }}
@@ -464,7 +465,7 @@ export function HomePage() {
           {CATEGORIES.map((c) => (
             <Chip key={c} label={c} clickable
               onClick={() => { window.location.hash = `/explore?cat=${encodeURIComponent(c)}`; }}
-              sx={{ bgcolor: "rgba(255,255,255,.16)", color: "#fff", fontWeight: 700,
+              sx={{ bgcolor: "rgba(255,255,255,.16)", color: "#fff", fontWeight: 700, height: 38, px: 0.5,
                 "&:hover": { bgcolor: "rgba(255,255,255,.32)" } }} />
           ))}
         </Box>
@@ -488,7 +489,7 @@ export function HomePage() {
       <Box sx={{ display: "flex", gap: 3, overflowX: "auto", pb: 2, scrollSnapType: "x mandatory",
           "&::-webkit-scrollbar": { height: 8 } }}>
         {trending.map((e) => (
-          <Box key={e.id} sx={{ minWidth: { xs: 272, sm: 330 }, maxWidth: 360, flex: "0 0 auto", scrollSnapAlign: "start" }}>
+          <Box key={e.id} sx={{ width: { xs: 272, sm: 330 }, flex: "0 0 auto", scrollSnapAlign: "start" }}>
             <EventCard event={e} state={state} />
           </Box>
         ))}
@@ -550,13 +551,13 @@ export function ExplorePage({ initialQ = "", initialCat = "All" }) {
     else list.sort((a, b) => a.date.localeCompare(b.date));
     return list;
   }, [q, cat, when, price, sort]);
-  const sel = { minWidth: 150 };
+  const sel = { flex: { xs: "1 1 40%", sm: "0 0 auto" }, minWidth: { xs: 0, sm: 150 } };
   return (
     <Box>
       <Typography variant="h4" sx={{ fontWeight: 800 }}>Explore Events</Typography>
       <Typography color="text.secondary" sx={{ mb: 2 }}>Search and filter by category, date and price.</Typography>
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mb: 3 }}>
-        <TextField label="Search events" value={q} onChange={(e) => setQ(e.target.value)} sx={{ minWidth: 240 }} />
+        <TextField label="Search events" value={q} onChange={(e) => setQ(e.target.value)} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" }, minWidth: { xs: 0, sm: 240 } }} />
         <TextField select label="Category" value={cat} onChange={(e) => setCat(e.target.value)} sx={sel}>
           {["All", ...CATEGORIES].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
         </TextField>
@@ -906,15 +907,18 @@ export function CalendarPage() {
     <Box>
       <Typography variant="h4" sx={{ fontWeight: 800 }}>Event Calendar</Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>Click an event to open its details and register.</Typography>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-        <Button variant="outlined" onClick={() => setCursor(new Date(year, month - 1, 1))}>‹ Prev Month</Button>
-        <Typography variant="h6" sx={{ fontWeight: 800 }}>{monthName}</Typography>
-        <Button variant="outlined" onClick={() => setCursor(new Date(year, month + 1, 1))}>Next Month ›</Button>
-        <Button onClick={() => { const n = new Date(); setCursor(new Date(n.getFullYear(), n.getMonth(), 1)); }}>Today</Button>
+      <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.75, sm: 2 }, mb: 2, flexWrap: "wrap" }}>
+        <Button variant="outlined" onClick={() => setCursor(new Date(year, month - 1, 1))}
+          sx={{ whiteSpace: "nowrap", minHeight: 40, px: { xs: 1.25, sm: 2 } }}>‹ Prev</Button>
+        <Typography variant="h6" sx={{ fontWeight: 800, fontSize: { xs: 16, sm: 20 }, whiteSpace: "nowrap" }}>{monthName}</Typography>
+        <Button variant="outlined" onClick={() => setCursor(new Date(year, month + 1, 1))}
+          sx={{ whiteSpace: "nowrap", minHeight: 40, px: { xs: 1.25, sm: 2 } }}>Next ›</Button>
+        <Button onClick={() => { const n = new Date(); setCursor(new Date(n.getFullYear(), n.getMonth(), 1)); }}
+          sx={{ minHeight: 40 }}>Today</Button>
       </Box>
       <Grid container spacing={1}>
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-          <Grid item xs={12 / 7} key={d}><Typography align="center" sx={{ fontWeight: 700 }}>{d}</Typography></Grid>
+          <Grid item xs={12 / 7} key={d}><Typography align="center" sx={{ fontWeight: 700, fontSize: { xs: 12, sm: 16 } }}>{d}</Typography></Grid>
         ))}
         {cells.map((day, i) => {
           const dateStr = day ? `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` : null;
@@ -922,7 +926,7 @@ export function CalendarPage() {
           return (
             <Grid item xs={12 / 7} key={i}>
               <Card sx={{
-                minHeight: 104, p: 1, m: 0,
+                minHeight: { xs: 92, sm: 104 }, p: { xs: 0.5, sm: 1 }, m: 0,
                 outline: dateStr === todayStr ? "2px solid" : "none", outlineColor: "primary.main",
                 opacity: day ? 1 : 0.35,
               }}>
@@ -931,7 +935,9 @@ export function CalendarPage() {
                 </Typography>
                 {dayEvents.map((e) => (
                   <Chip key={e.id} label={e.title} size="small" color="primary" onClick={() => goEvent(e.id)}
-                    sx={{ mt: 0.75, maxWidth: "100%", cursor: "pointer", "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }} />
+                    sx={{ mt: 0.75, width: "100%", height: "auto", minHeight: { xs: 36, sm: 24 }, cursor: "pointer", borderRadius: 1.5,
+                      "& .MuiChip-label": { whiteSpace: "normal", overflow: "visible", lineHeight: 1.15,
+                        fontSize: { xs: 9.5, sm: 12 }, px: { xs: 0.25, sm: 1 }, py: 0.5, textAlign: "center", overflowWrap: "anywhere" } }} />
                 ))}
               </Card>
             </Grid>
@@ -1013,7 +1019,7 @@ export function AnalyticsPage() {
       <Grid container spacing={3} sx={{ mb: 1 }}>
         {kpis.map((k) => (
           <Grid item xs={6} md={4} lg={2} key={k.label}>
-            <Card sx={{ textAlign: "center", height: "100%" }}>
+            <Card sx={{ textAlign: "center", height: "100%", m: 0 }}>
               <CardContent>
                 <Typography sx={{ fontSize: 28 }}>{k.icon}</Typography>
                 <Typography variant="h5" sx={{ fontWeight: 800 }}>{k.value}</Typography>
@@ -1025,7 +1031,7 @@ export function AnalyticsPage() {
       </Grid>
       <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
-          <Card sx={{ height: "100%" }}>
+          <Card sx={{ height: "100%", m: 0 }}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Registrations by Category</Typography>
               {byCategory.map((x) => <BarRow key={x.label} label={x.label} value={x.value} max={byCategory[0].value} />)}
@@ -1033,7 +1039,7 @@ export function AnalyticsPage() {
           </Card>
         </Grid>
         <Grid item xs={12} md={6}>
-          <Card sx={{ height: "100%" }}>
+          <Card sx={{ height: "100%", m: 0 }}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Top Events by Registrations</Typography>
               {topEvents.map((e) => <BarRow key={e.id} label={e.title} value={e.attendees} max={topEvents[0].attendees} />)}
@@ -1092,7 +1098,7 @@ export function CommunitiesPage() {
       <Grid container spacing={3}>
         {getCommunities().map((c) => (
           <Grid item xs={12} sm={6} lg={4} key={c.name}>
-            <Card sx={{ height: "100%" }}>
+            <Card sx={{ height: "100%", m: 0 }}>
               <CardContent>
                 <Chip label={c.category} size="small" color="secondary" sx={{ mb: 1 }} />
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>{c.name}</Typography>
@@ -1302,7 +1308,7 @@ export function AdminPage() {
       <Grid container spacing={3} sx={{ mb: 1 }}>
         {kpis.map((k) => (
           <Grid item xs={6} md={4} lg={2} key={k.label}>
-            <Card sx={{ textAlign: "center", height: "100%" }}>
+            <Card sx={{ textAlign: "center", height: "100%", m: 0 }}>
               <CardContent>
                 <Typography sx={{ fontSize: 28 }}>{k.icon}</Typography>
                 <Typography variant="h5" sx={{ fontWeight: 800 }}>{k.value}</Typography>
@@ -1315,7 +1321,7 @@ export function AdminPage() {
 
       <Grid container spacing={3} sx={{ mt: 1 }}>
         <Grid item xs={12} md={7}>
-          <Card sx={{ height: "100%" }}>
+          <Card sx={{ height: "100%", m: 0 }}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Registrations by Category</Typography>
               {byCategory.map((x) => (
@@ -1326,7 +1332,7 @@ export function AdminPage() {
           </Card>
         </Grid>
         <Grid item xs={12} md={5}>
-          <Card sx={{ height: "100%" }}>
+          <Card sx={{ height: "100%", m: 0 }}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Recent Activity</Typography>
               {activity.map((a, i) => (
@@ -1342,8 +1348,8 @@ export function AdminPage() {
 
       <Typography variant="h6" sx={{ fontWeight: 800, mt: 5, mb: 2 }}>🎫 All Events Management</Typography>
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mb: 2 }}>
-        <TextField label="Search events" value={q} onChange={(e) => setQ(e.target.value)} sx={{ minWidth: 240 }} />
-        <TextField select label="Category" value={cat} onChange={(e) => setCat(e.target.value)} sx={{ minWidth: 160 }}>
+        <TextField label="Search events" value={q} onChange={(e) => setQ(e.target.value)} sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" }, minWidth: { xs: 0, sm: 240 } }} />
+        <TextField select label="Category" value={cat} onChange={(e) => setCat(e.target.value)} sx={{ flex: { xs: "1 1 40%", sm: "0 0 auto" }, minWidth: { xs: 0, sm: 160 } }}>
           {["All", ...CATEGORIES].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
         </TextField>
         <Button variant="contained" onClick={() => exportCsv("evofy-admin-events.csv",
@@ -1381,9 +1387,9 @@ export function AdminPage() {
                     {featured && <Chip label="⭐ Featured" size="small" color="warning" sx={{ ml: 0.75, fontWeight: 700 }} />}
                   </TableCell>
                   <TableCell sx={{ whiteSpace: "nowrap" }}>
-                    <Button size="small" onClick={() => goEvent(e.id)}>View</Button>
-                    <Button size="small" onClick={() => toggleFeatured(e)}>{featured ? "Unfeature" : "Feature"}</Button>
-                    <Button size="small" color="error" onClick={() => adminDeleteEvent(e)}>Delete</Button>
+                    <Button size="small" sx={{ minHeight: 36 }} onClick={() => goEvent(e.id)}>View</Button>
+                    <Button size="small" sx={{ minHeight: 36 }} onClick={() => toggleFeatured(e)}>{featured ? "Unfeature" : "Feature"}</Button>
+                    <Button size="small" sx={{ minHeight: 36 }} color="error" onClick={() => adminDeleteEvent(e)}>Delete</Button>
                   </TableCell>
                 </TableRow>
               );
@@ -1470,7 +1476,7 @@ export function AdminPage() {
                 <TableCell>{c.members.toLocaleString("en-IN")}</TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap" }}>
                   <Button size="small" href="#/communities">View</Button>
-                  <Button size="small" color="error" onClick={() => deleteCommunity(c)}>Delete</Button>
+                  <Button size="small" sx={{ minHeight: 36 }} color="error" onClick={() => deleteCommunity(c)}>Delete</Button>
                 </TableCell>
               </TableRow>
             ))}
@@ -1620,7 +1626,7 @@ export function ProfilePage({ dark, toggleDark, initialTab = "tickets" }) {
               {tickets.map((e) => (
                 <Grid item xs={12} sm={6} key={e.id}>
                   <EventCard event={e} state={state} />
-                  <Button size="small" variant="outlined" sx={{ mt: 1 }}
+                  <Button size="small" variant="outlined" sx={{ mt: 1, minHeight: 38 }}
                     onClick={() => setTicketEvent(ticketEvent && ticketEvent.id === e.id ? null : e)}>
                     {ticketEvent && ticketEvent.id === e.id ? "Hide QR Ticket" : "View QR Ticket"}
                   </Button>
@@ -1667,7 +1673,7 @@ export function ProfilePage({ dark, toggleDark, initialTab = "tickets" }) {
           <Grid container spacing={3}>
             {joinedCommunities.map((c) => (
               <Grid item xs={12} sm={6} key={c.name}>
-                <Card sx={{ height: "100%" }}>
+                <Card sx={{ height: "100%", m: 0 }}>
                   <CardContent>
                     <Chip label={c.category} size="small" color="secondary" sx={{ mb: 1 }} />
                     <Typography variant="h6" sx={{ fontWeight: 700 }}>{c.name}</Typography>
