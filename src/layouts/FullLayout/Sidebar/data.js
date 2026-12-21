@@ -18,6 +18,8 @@ import TopicOutlinedIcon from "@mui/icons-material/TopicOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
 
 import LogoIcon from "../Logo/LogoIcon";
 
@@ -49,6 +51,8 @@ const Menuitems = [
   { title: "My Events", icon: ConfirmationNumberOutlinedIcon, href: "/my-events" },
   { title: "Calendar", icon: CalendarMonthOutlinedIcon, href: "/calendar" },
   { title: "Analytics", icon: BarChartOutlinedIcon, href: "/analytics" },
+  { title: "Profile", icon: PersonOutlineOutlinedIcon, href: "/profile" },
+  { title: "Admin", icon: AdminPanelSettingsOutlinedIcon, href: "/admin", adminOnly: true },
   { title: "Communities", icon: GroupsOutlinedIcon, href: "/communities" },
   { title: "Best of Events", icon: StarsOutlinedIcon, href: "/best-of-reddit" },
   { title: "Evofy Rules", icon: TopicOutlinedIcon, href: "/rules" },

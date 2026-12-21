@@ -13,14 +13,23 @@ import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { SidebarWidth } from "../../../assets/global/Theme-variable";
 import LogoIcon from "../Logo/LogoIcon";
 import Menuitems from "./data"; // Ensure it contains children if needed
+import { getSession } from "../../../views/events/Events";
 
 const Sidebar = (props) => {
   const [pathname, setPathname] = useState(() => window.location.hash.replace(/^#/, "") || "/home");
+  const [, setAuthTick] = useState(0);
   useEffect(() => {
     const onHashChange = () => setPathname(window.location.hash.replace(/^#/, "") || "/home");
+    const onAuth = () => setAuthTick((t) => t + 1);
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("evofy-auth", onAuth);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("evofy-auth", onAuth);
+    };
   }, []);
+  const sessionUser = getSession();
+  const visibleItems = Menuitems.filter((item) => !item.adminOnly || (sessionUser && sessionUser.role === "admin"));
   const lgUp = useMediaQuery((theme) => theme.breakpoints.up("lg"));
   const [openSubmenus, setOpenSubmenus] = useState(() => {
     const initial = {};
@@ -46,7 +55,7 @@ const Sidebar = (props) => {
       </a>
 
       <List sx={{ mt: 4 }}>
-        {Menuitems.map((item, index) => (
+        {visibleItems.map((item, index) => (
           <React.Fragment key={item.title}>
             <ListItem
               button

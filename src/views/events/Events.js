@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert, Avatar, Box, Button, Card, CardActions, CardContent, CardMedia, Chip,
   Divider, Grid, IconButton, InputAdornment, LinearProgress, MenuItem, Table, TableBody, TableCell,
-  TableHead, TableRow, TextField, Typography,
+  Switch, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
@@ -26,30 +26,86 @@ export const toast = (message) => {
   window.dispatchEvent(new CustomEvent("evofy-toast", { detail: message }));
 };
 
-/* ---------------- Demo auth ---------------- */
-export const DEMO_USER = { name: "Demo User", email: "demo@evofy.app", password: "evofy123" };
+/* ---------------- Demo auth (user + admin) ---------------- */
+export const DEMO_USER = { name: "Demo User", email: "demo@evofy.app", password: "evofy123", role: "user" };
+export const ADMIN_USER = { name: "Evofy Admin", email: "admin@evofy.app", password: "admin123", role: "admin" };
+export const DEMO_ACCOUNTS = [DEMO_USER, ADMIN_USER];
 const SESSION_KEY = "evofy-session";
+const loadEarly = (key, fallback) => {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
+};
+const saveEarly = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+export const accountFor = (email) =>
+  DEMO_ACCOUNTS.find((a) => a.email === String(email || "").trim().toLowerCase()) || null;
+export const effectivePassword = (account) =>
+  loadEarly("evofy-passwords", {})[account.email] || account.password;
+export const getProfile = (email) => {
+  const account = accountFor(email) || DEMO_USER;
+  const saved = loadEarly("evofy-profile", {})[account.email] || {};
+  return {
+    name: saved.name || account.name,
+    bio: saved.bio || (account.role === "admin"
+      ? "Keeping Evofy events, users and communities running smoothly."
+      : "MCA student exploring events, tech and data analytics in Mangaluru."),
+    location: saved.location || "Mangaluru, Karnataka",
+    memberSince: saved.memberSince || "December 2026",
+  };
+};
 export const getSession = () => {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    if (raw === null) return { name: DEMO_USER.name, email: DEMO_USER.email }; // first visit: signed in as demo
+    if (raw === null) return { name: getProfile(DEMO_USER.email).name, email: DEMO_USER.email, role: "user" }; // first visit: signed in as demo user
     if (raw === "out") return null;
     const parsed = JSON.parse(raw);
-    return parsed && parsed.email ? parsed : null;
-  } catch { return { name: DEMO_USER.name, email: DEMO_USER.email }; }
+    if (!parsed || !parsed.email) return null;
+    const account = accountFor(parsed.email);
+    return {
+      name: getProfile(parsed.email).name,
+      email: parsed.email,
+      role: account ? account.role : (parsed.role || "user"),
+    };
+  } catch { return { name: DEMO_USER.name, email: DEMO_USER.email, role: "user" }; }
 };
 const notifyAuth = () => window.dispatchEvent(new CustomEvent("evofy-auth"));
 export const loginDemo = (email, password) => {
-  if (String(email).trim().toLowerCase() === DEMO_USER.email && password === DEMO_USER.password) {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ name: DEMO_USER.name, email: DEMO_USER.email })); } catch {}
+  const account = accountFor(email);
+  if (account && password === effectivePassword(account)) {
+    saveEarly(SESSION_KEY, { name: getProfile(account.email).name, email: account.email, role: account.role });
     notifyAuth();
-    return true;
+    return account;
   }
   return false;
 };
 export const logoutDemo = () => {
   try { localStorage.setItem(SESSION_KEY, "out"); } catch {}
   notifyAuth();
+};
+export const updateProfile = (fields) => {
+  const session = getSession();
+  if (!session) return;
+  const all = loadEarly("evofy-profile", {});
+  all[session.email] = { ...getProfile(session.email), ...fields };
+  saveEarly("evofy-profile", all);
+  saveEarly(SESSION_KEY, { name: all[session.email].name, email: session.email, role: session.role });
+  notifyAuth();
+};
+export const changePassword = (current, next) => {
+  const session = getSession();
+  if (!session) return "Not signed in.";
+  const account = accountFor(session.email);
+  if (!account || current !== effectivePassword(account)) return "Current password is incorrect.";
+  if (!next || next.length < 6) return "New password must be at least 6 characters.";
+  const all = loadEarly("evofy-passwords", {});
+  all[session.email] = next;
+  saveEarly("evofy-passwords", all);
+  return "";
+};
+export const resetPassword = () => {
+  const session = getSession();
+  if (!session) return;
+  const all = loadEarly("evofy-passwords", {});
+  delete all[session.email];
+  saveEarly("evofy-passwords", all);
 };
 
 const SEED = [
@@ -91,8 +147,26 @@ const normalize = (e) => ({
 });
 
 export const getCreated = () => load("evofy-created", []).map(normalize);
-export const getEvents = () => [...getCreated(), ...SEED.map(normalize)];
+export const getHiddenIds = () => load("evofy-admin-hidden", []);
+export const getEvents = () => {
+  const hidden = getHiddenIds();
+  return [...getCreated(), ...SEED.map(normalize)].filter((e) => !hidden.includes(e.id));
+};
 export const isMine = (id) => getCreated().some((e) => e.id === id);
+export const getCommunities = () => {
+  const deleted = load("evofy-deleted-communities", []);
+  return COMMUNITIES.filter((c) => !deleted.includes(c.name));
+};
+const defaultFeaturedIds = (events) =>
+  [...events].sort((a, b) => b.rating - a.rating || b.attendees - a.attendees).slice(0, 4).map((e) => e.id);
+export const getFeaturedIds = (events) => {
+  const saved = load("evofy-featured", null);
+  return Array.isArray(saved) ? saved : defaultFeaturedIds(events);
+};
+export const logActivity = (text) => {
+  const list = load("evofy-activity", []);
+  save("evofy-activity", [{ text, when: "Just now" }, ...list].slice(0, 30));
+};
 
 function useEventState() {
   const [joined, setJoined] = useState(() => load("evofy-joined", []));
@@ -207,6 +281,7 @@ function EventCard({ event, state }) {
       <CardContent sx={{ flexGrow: 1 }}>
         <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 1 }}>
           <Chip label={event.category} size="small" color="primary" />
+          {getFeaturedIds(getEvents()).includes(event.id) && <Chip label="⭐ Featured" size="small" color="warning" sx={{ fontWeight: 700 }} />}
           <Chip label={countdown(event.date)} size="small" variant="outlined" />
         </Box>
         <Typography variant="h6" onClick={() => goEvent(event.id)}
@@ -270,7 +345,11 @@ function Feed({ title, subtitle, events, state: outerState }) {
 }
 
 function HeroCarousel({ events, state }) {
-  const featured = useMemo(() => [...events].sort((a, b) => b.rating - a.rating || b.attendees - a.attendees).slice(0, 4), [events]);
+  const featured = useMemo(() => {
+    const ids = getFeaturedIds(events);
+    const list = ids.map((id) => events.find((e) => e.id === id)).filter(Boolean);
+    return list.length ? list : [...events].sort((a, b) => b.rating - a.rating || b.attendees - a.attendees).slice(0, 4);
+  }, [events]);
   const [idx, setIdx] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setIdx((i) => (i + 1) % featured.length), 4500);
@@ -345,7 +424,7 @@ export function HomePage() {
   const stats = [
     { value: events.length, label: "Live events" },
     { value: `${totalAttendees.toLocaleString("en-IN")}+`, label: "Attendees" },
-    { value: COMMUNITIES.length, label: "Communities" },
+    { value: getCommunities().length, label: "Communities" },
     { value: `⭐ ${avgRating}`, label: "Avg. rating" },
   ];
   const submitSearch = () => {
@@ -874,7 +953,7 @@ const simulatedAttendees = (events, joined) => {
       rows.push({ name: NAMES[(seed + i * 3) % NAMES.length], event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-${1000 + seed + i}`, status: "Registered" });
     }
     if (joined.includes(e.id)) {
-      rows.push({ name: "Winol Fernandes (You)", event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-WINOL`, status: "Registered" });
+      rows.push({ name: `${(getSession() || DEMO_USER).name} (You)`, event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-YOU`, status: "Registered" });
     }
   });
   return rows;
@@ -1011,7 +1090,7 @@ export function CommunitiesPage() {
       <Typography variant="h4" sx={{ fontWeight: 800 }}>Communities</Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>Join a community to discover its events first.</Typography>
       <Grid container spacing={3}>
-        {COMMUNITIES.map((c) => (
+        {getCommunities().map((c) => (
           <Grid item xs={12} sm={6} lg={4} key={c.name}>
             <Card sx={{ height: "100%" }}>
               <CardContent>
@@ -1077,6 +1156,593 @@ export const TechFeedPage = () => (
     events={getEvents().filter((e) => e.category === "Tech" || e.category === "Workshop")} />
 );
 
+/* ---------------- Admin dashboard ---------------- */
+
+const SIM_USERS = NAMES.slice(0, 10).map((name, i) => ({
+  name,
+  email: name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/\s+/g, ".") + "@example.com",
+  role: i % 4 === 0 ? "Organiser" : "User",
+  joined: ["Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026", "Dec 2026"][i % 5],
+  simulated: true,
+}));
+
+export function AdminPage() {
+  const session = getSession();
+  const state = useEventState();
+  const [, setTick] = useState(0);
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("All");
+  const refresh = () => setTick((t) => t + 1);
+
+  if (!session || session.role !== "admin") {
+    return (
+      <Box sx={{ maxWidth: 560, mx: "auto", mt: 4 }}>
+        <Card sx={{ p: 4, textAlign: "center" }}>
+          <Typography sx={{ fontSize: 48 }}>🔒</Typography>
+          <Typography variant="h5" sx={{ fontWeight: 800, mt: 1 }}>Admin access only</Typography>
+          <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
+            You are signed in as {session ? `${session.name} (${session.email})` : "a guest"}.
+            The Admin dashboard needs the admin account: <b>admin@evofy.app</b> / <b>admin123</b>.
+          </Typography>
+          <Button variant="contained" size="large" onClick={() => {
+            logoutDemo();
+            toast("Log in as admin to open the dashboard 🔐");
+            window.location.hash = "/login";
+          }}>
+            Login as Admin
+          </Button>
+        </Card>
+      </Box>
+    );
+  }
+
+  const events = getEvents();
+  const featuredIds = getFeaturedIds(events);
+  const communities = getCommunities();
+  const disabledUsers = load("evofy-disabled-users", []);
+  const users = [
+    { name: getProfile(DEMO_USER.email).name, email: DEMO_USER.email, role: "User", joined: "Dec 2026" },
+    { name: getProfile(ADMIN_USER.email).name, email: ADMIN_USER.email, role: "Admin", joined: "Dec 2026" },
+    ...SIM_USERS,
+  ];
+  const totalReg = events.reduce((sum, e) => sum + e.attendees + (state.joined.includes(e.id) ? 1 : 0), 0);
+  const revenue = events.reduce((sum, e) => sum + e.price * e.attendees, 0);
+  const avgRating = events.length ? (events.reduce((sum, e) => sum + e.rating, 0) / events.length).toFixed(1) : "—";
+  const kpis = [
+    { label: "Total Events", value: events.length, icon: "🎫" },
+    { label: "Registrations", value: totalReg.toLocaleString("en-IN"), icon: "👥" },
+    { label: "Communities", value: communities.length, icon: "🌐" },
+    { label: "Users", value: users.length, icon: "🧑‍🤝‍🧑" },
+    { label: "Revenue (est.)", value: `₹${revenue.toLocaleString("en-IN")}`, icon: "💰" },
+    { label: "Avg. Rating", value: `${avgRating} ⭐`, icon: "📊" },
+  ];
+  const byCategory = CATEGORIES.map((c) => ({
+    label: c,
+    events: events.filter((e) => e.category === c).length,
+    value: events.filter((e) => e.category === c).reduce((sum, e) => sum + e.attendees, 0),
+  })).filter((x) => x.events > 0).sort((a, b) => b.value - a.value);
+  const filteredEvents = events.filter((e) =>
+    (cat === "All" || e.category === cat) &&
+    (e.title + e.venue + e.organizer + e.category).toLowerCase().includes(q.toLowerCase()));
+  const activity = [
+    ...load("evofy-activity", []),
+    { text: "HackMangaluru 2026 crossed 340 registrations", when: "1 hour ago" },
+    { text: "New community member joined DevMangaluru", when: "3 hours ago" },
+    { text: "Career Fair & Internship Expo was published", when: "Yesterday" },
+  ].slice(0, 8);
+  const csvEscape = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const exportCsv = (name, rows, label) => {
+    download(name, rows.map((r) => r.map(csvEscape).join(",")).join("\n"), "text/csv");
+    toast(`${label} CSV downloaded ⬇️`);
+  };
+
+  const toggleFeatured = (event) => {
+    const current = getFeaturedIds(events);
+    const isFeatured = current.includes(event.id);
+    const next = isFeatured ? current.filter((id) => id !== event.id) : [...current, event.id];
+    save("evofy-featured", next);
+    logActivity(`${isFeatured ? "Unfeatured" : "Featured"} event: ${event.title}`);
+    toast(isFeatured ? `Removed from Featured: ${event.title}` : `Featured on Home: ${event.title} ⭐`);
+    refresh();
+  };
+  const adminDeleteEvent = (event) => {
+    if (!window.confirm(`Delete "${event.title}" from Evofy? You can restore it with Reset demo data.`)) return;
+    if (isMine(event.id)) {
+      save("evofy-created", load("evofy-created", []).filter((e) => e.id !== event.id));
+    } else {
+      save("evofy-admin-hidden", [...new Set([...getHiddenIds(), event.id])]);
+    }
+    save("evofy-featured", getFeaturedIds(events).filter((id) => id !== event.id));
+    logActivity(`Deleted event: ${event.title}`);
+    toast(`Event deleted: ${event.title}`);
+    refresh();
+  };
+  const toggleUser = (user) => {
+    const disabled = disabledUsers.includes(user.email);
+    save("evofy-disabled-users", disabled
+      ? disabledUsers.filter((e) => e !== user.email)
+      : [...disabledUsers, user.email]);
+    logActivity(`${disabled ? "Enabled" : "Disabled"} user: ${user.name}`);
+    toast(disabled ? `User enabled: ${user.name}` : `User disabled: ${user.name}`);
+    refresh();
+  };
+  const deleteCommunity = (community) => {
+    if (!window.confirm(`Delete the "${community.name}" community? Reset demo data restores it.`)) return;
+    save("evofy-deleted-communities", [...new Set([...load("evofy-deleted-communities", []), community.name])]);
+    logActivity(`Deleted community: ${community.name}`);
+    toast(`Community deleted: ${community.name}`);
+    refresh();
+  };
+  const resetDemoData = () => {
+    if (!window.confirm("Reset all demo data? Seeded events, communities and users will be restored, and locally created events, registrations, likes and comments will be cleared.")) return;
+    ["evofy-created", "evofy-joined", "evofy-liked", "evofy-comments", "evofy-communities",
+     "evofy-admin-hidden", "evofy-featured", "evofy-disabled-users", "evofy-deleted-communities",
+     "evofy-activity"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+    toast("Demo data reset — everything restored ♻️");
+    refresh();
+  };
+  const eventStatus = (e) => {
+    if (countdown(e.date) === "Event completed") return { label: "Completed", color: "default" };
+    if (seatsLeft(e, state.joined.includes(e.id)) === 0) return { label: "Housefull", color: "error" };
+    return { label: "Live", color: "success" };
+  };
+
+  return (
+    <Box sx={{ maxWidth: "100%", overflowX: "hidden" }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2, flexWrap: "wrap" }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800 }}>🛡️ Admin Dashboard</Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>
+            Signed in as {session.name} ({session.email}) — manage events, users and communities.
+          </Typography>
+        </Box>
+        <Button variant="outlined" color="warning" onClick={resetDemoData}>♻️ Reset demo data</Button>
+      </Box>
+
+      <Grid container spacing={3} sx={{ mb: 1 }}>
+        {kpis.map((k) => (
+          <Grid item xs={6} md={4} lg={2} key={k.label}>
+            <Card sx={{ textAlign: "center", height: "100%" }}>
+              <CardContent>
+                <Typography sx={{ fontSize: 28 }}>{k.icon}</Typography>
+                <Typography variant="h5" sx={{ fontWeight: 800 }}>{k.value}</Typography>
+                <Typography variant="body2" color="text.secondary">{k.label}</Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+
+      <Grid container spacing={3} sx={{ mt: 1 }}>
+        <Grid item xs={12} md={7}>
+          <Card sx={{ height: "100%" }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Registrations by Category</Typography>
+              {byCategory.map((x) => (
+                <BarRow key={x.label} label={`${x.label} (${x.events} event${x.events === 1 ? "" : "s"})`}
+                  value={x.value} max={byCategory[0] ? byCategory[0].value : 0} />
+              ))}
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={5}>
+          <Card sx={{ height: "100%" }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Recent Activity</Typography>
+              {activity.map((a, i) => (
+                <Box key={i} sx={{ display: "flex", justifyContent: "space-between", gap: 2, mb: 1.25 }}>
+                  <Typography variant="body2">• {a.text}</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>{a.when}</Typography>
+                </Box>
+              ))}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      <Typography variant="h6" sx={{ fontWeight: 800, mt: 5, mb: 2 }}>🎫 All Events Management</Typography>
+      <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mb: 2 }}>
+        <TextField label="Search events" value={q} onChange={(e) => setQ(e.target.value)} sx={{ minWidth: 240 }} />
+        <TextField select label="Category" value={cat} onChange={(e) => setCat(e.target.value)} sx={{ minWidth: 160 }}>
+          {["All", ...CATEGORIES].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+        </TextField>
+        <Button variant="contained" onClick={() => exportCsv("evofy-admin-events.csv",
+          [["Event", "Category", "Date", "Venue", "Organiser", "Price", "Capacity", "Attendees", "Rating", "Featured"],
+           ...events.map((e) => [e.title, e.category, e.date, e.venue, e.organizer, e.price, e.capacity, e.attendees, e.rating, featuredIds.includes(e.id) ? "Yes" : "No"])],
+          "Events")}>
+          Download Events CSV
+        </Button>
+      </Box>
+      <Card sx={{ overflowX: "auto", p: 0, m: 0 }}>
+        <Table size="small" sx={{ minWidth: 860 }}>
+          <TableHead>
+            <TableRow>
+              {["Event", "Category", "Date", "Attendees", "Price", "Status", "Actions"].map((h) => (
+                <TableCell key={h} sx={{ fontWeight: 700 }}>{h}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {filteredEvents.map((e) => {
+              const st = eventStatus(e);
+              const featured = featuredIds.includes(e.id);
+              return (
+                <TableRow key={e.id} hover>
+                  <TableCell>
+                    <Typography variant="body2" sx={{ fontWeight: 700 }}>{e.title}</Typography>
+                    <Typography variant="caption" color="text.secondary">{e.venue} · by {e.organizer}</Typography>
+                  </TableCell>
+                  <TableCell><Chip label={e.category} size="small" color="primary" /></TableCell>
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>{fmtDate(e.date)}</TableCell>
+                  <TableCell>{(e.attendees + (state.joined.includes(e.id) ? 1 : 0)).toLocaleString("en-IN")} / {e.capacity}</TableCell>
+                  <TableCell>{priceLabel(e)}</TableCell>
+                  <TableCell>
+                    <Chip label={st.label} size="small" color={st.color} />
+                    {featured && <Chip label="⭐ Featured" size="small" color="warning" sx={{ ml: 0.75, fontWeight: 700 }} />}
+                  </TableCell>
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>
+                    <Button size="small" onClick={() => goEvent(e.id)}>View</Button>
+                    <Button size="small" onClick={() => toggleFeatured(e)}>{featured ? "Unfeature" : "Feature"}</Button>
+                    <Button size="small" color="error" onClick={() => adminDeleteEvent(e)}>Delete</Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+            {filteredEvents.length === 0 && (
+              <TableRow><TableCell colSpan={7}>No events match your search.</TableCell></TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </Card>
+
+      <Typography variant="h6" sx={{ fontWeight: 800, mt: 5, mb: 2 }}>🧑‍🤝‍🧑 Users Management</Typography>
+      <Box sx={{ mb: 2 }}>
+        <Button variant="outlined" onClick={() => exportCsv("evofy-admin-users.csv",
+          [["Name", "Email", "Role", "Joined", "Status"],
+           ...users.map((u) => [u.name, u.email, u.role, u.joined, disabledUsers.includes(u.email) ? "Disabled" : "Active"])],
+          "Users")}>
+          Download Users CSV
+        </Button>
+      </Box>
+      <Card sx={{ overflowX: "auto", p: 0, m: 0 }}>
+        <Table size="small" sx={{ minWidth: 720 }}>
+          <TableHead>
+            <TableRow>
+              {["User", "Email", "Role", "Joined", "Status", "Actions"].map((h) => (
+                <TableCell key={h} sx={{ fontWeight: 700 }}>{h}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {users.map((u) => {
+              const disabled = disabledUsers.includes(u.email);
+              return (
+                <TableRow key={u.email} hover>
+                  <TableCell>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+                      <Avatar sx={{ width: 32, height: 32, fontSize: 12, bgcolor: u.role === "Admin" ? "warning.main" : "primary.main" }}>
+                        {u.name.split(" ").map((w) => w[0]).join("")}
+                      </Avatar>
+                      <Typography variant="body2" sx={{ fontWeight: 700 }}>{u.name}</Typography>
+                    </Box>
+                  </TableCell>
+                  <TableCell>{u.email}</TableCell>
+                  <TableCell><Chip label={u.role} size="small" color={u.role === "Admin" ? "warning" : "default"} /></TableCell>
+                  <TableCell>{u.joined}</TableCell>
+                  <TableCell><Chip label={disabled ? "Disabled" : "Active"} size="small" color={disabled ? "error" : "success"} /></TableCell>
+                  <TableCell>
+                    {u.simulated ? (
+                      <Button size="small" color={disabled ? "success" : "error"} onClick={() => toggleUser(u)}>
+                        {disabled ? "Enable" : "Disable"}
+                      </Button>
+                    ) : (
+                      <Typography variant="caption" color="text.secondary">Demo account</Typography>
+                    )}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </Card>
+      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
+        Simulated users are sample data for the demo; the two demo accounts cannot be disabled.
+      </Typography>
+
+      <Typography variant="h6" sx={{ fontWeight: 800, mt: 5, mb: 2 }}>🌐 Communities Management</Typography>
+      <Card sx={{ overflowX: "auto", p: 0, m: 0 }}>
+        <Table size="small" sx={{ minWidth: 640 }}>
+          <TableHead>
+            <TableRow>
+              {["Community", "Category", "Members", "Actions"].map((h) => (
+                <TableCell key={h} sx={{ fontWeight: 700 }}>{h}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {communities.map((c) => (
+              <TableRow key={c.name} hover>
+                <TableCell>
+                  <Typography variant="body2" sx={{ fontWeight: 700 }}>{c.name}</Typography>
+                  <Typography variant="caption" color="text.secondary">{c.about}</Typography>
+                </TableCell>
+                <TableCell><Chip label={c.category} size="small" color="secondary" /></TableCell>
+                <TableCell>{c.members.toLocaleString("en-IN")}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>
+                  <Button size="small" href="#/communities">View</Button>
+                  <Button size="small" color="error" onClick={() => deleteCommunity(c)}>Delete</Button>
+                </TableCell>
+              </TableRow>
+            ))}
+            {communities.length === 0 && (
+              <TableRow><TableCell colSpan={4}>No communities left — use Reset demo data to restore them.</TableCell></TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </Card>
+    </Box>
+  );
+}
+
+/* ---------------- User profile page ---------------- */
+
+export function ProfilePage({ dark, toggleDark, initialTab = "tickets" }) {
+  const session = getSession() || { ...DEMO_USER, name: getProfile(DEMO_USER.email).name };
+  const profile = getProfile(session.email);
+  const state = useEventState();
+  const [, setTick] = useState(0);
+  const refresh = () => setTick((t) => t + 1);
+  const [tab, setTab] = useState(initialTab);
+  const [form, setForm] = useState({ name: profile.name, bio: profile.bio, location: profile.location });
+  const [ticketEvent, setTicketEvent] = useState(null);
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
+  const [pwError, setPwError] = useState("");
+
+  const all = getEvents();
+  const tickets = all.filter((e) => state.joined.includes(e.id));
+  const liked = all.filter((e) => state.liked.includes(e.id));
+  const created = getCreated();
+  const joinedCommunities = getCommunities().filter((c) => load("evofy-communities", []).includes(c.name));
+  const initials = profile.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const stats = [
+    { label: "Tickets", value: tickets.length, icon: "🎟️" },
+    { label: "Liked", value: liked.length, icon: "❤️" },
+    { label: "Created", value: created.length, icon: "✨" },
+    { label: "Communities", value: joinedCommunities.length, icon: "🌐" },
+  ];
+  const tabs = [
+    { id: "tickets", label: `🎟️ My Tickets (${tickets.length})` },
+    { id: "liked", label: `❤️ Liked Events (${liked.length})` },
+    { id: "created", label: `✨ My Created Events (${created.length})` },
+    { id: "communities", label: `🌐 Communities (${joinedCommunities.length})` },
+    { id: "settings", label: "⚙️ Account Settings" },
+  ];
+
+  const saveProfile = () => {
+    if (!form.name.trim()) { toast("Display name cannot be empty"); return; }
+    updateProfile({ name: form.name.trim(), bio: form.bio.trim(), location: form.location.trim() });
+    toast("Profile updated ✅");
+    refresh();
+  };
+  const submitPassword = () => {
+    if (pw.next !== pw.confirm) { setPwError("New password and confirmation do not match."); return; }
+    const err = changePassword(pw.current, pw.next);
+    if (err) { setPwError(err); return; }
+    setPwError(""); setPw({ current: "", next: "", confirm: "" });
+    toast("Password changed — use it next time you log in 🔐");
+  };
+  const leaveCommunity = (name) => {
+    save("evofy-communities", load("evofy-communities", []).filter((x) => x !== name));
+    toast(`Left ${name}`);
+    refresh();
+  };
+
+  return (
+    <Box sx={{ maxWidth: 980, mx: "auto", overflowX: "hidden" }}>
+      <Card sx={{ overflow: "hidden", p: 0, m: 0 }}>
+        <Box sx={{ height: 130, background: "linear-gradient(120deg,#1b2a6b,#5b2ee5 50%,#e91e8c)" }} />
+        <CardContent sx={{ p: { xs: 2.5, md: 4 }, pt: 0 }}>
+          <Box sx={{ display: "flex", gap: 2.5, flexWrap: "wrap", alignItems: "flex-end", mt: -6 }}>
+            <Avatar sx={{ width: 104, height: 104, fontSize: 36, fontWeight: 800,
+                bgcolor: session.role === "admin" ? "warning.main" : "primary.main",
+                border: "4px solid", borderColor: "background.paper" }}>
+              {initials}
+            </Avatar>
+            <Box sx={{ flex: 1, minWidth: 240, pb: 0.5 }}>
+              <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap" }}>
+                <Typography variant="h4" sx={{ fontWeight: 800 }}>{profile.name}</Typography>
+                <Chip label={session.role === "admin" ? "🛡️ Admin" : "👤 User"} size="small"
+                  color={session.role === "admin" ? "warning" : "primary"} sx={{ fontWeight: 700 }} />
+              </Box>
+              <Typography color="text.secondary">{session.email}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                📍 {profile.location} · Member since {profile.memberSince}
+              </Typography>
+            </Box>
+            {session.role === "admin" && (
+              <Button variant="contained" color="warning" href="#/admin">Admin Dashboard</Button>
+            )}
+          </Box>
+          <Typography sx={{ mt: 2 }}>{profile.bio}</Typography>
+          <Grid container spacing={2} sx={{ mt: 2 }}>
+            {stats.map((st) => (
+              <Grid item xs={6} sm={3} key={st.label}>
+                <Box sx={{ textAlign: "center", borderRadius: 3, p: 2,
+                    bgcolor: (theme) => theme.palette.mode === "dark" ? "rgba(77,178,255,.08)" : "rgba(91,46,229,.06)" }}>
+                  <Typography variant="h5" sx={{ fontWeight: 900 }}>{st.icon} {st.value}</Typography>
+                  <Typography variant="body2" color="text.secondary">{st.label}</Typography>
+                </Box>
+              </Grid>
+            ))}
+          </Grid>
+        </CardContent>
+      </Card>
+
+      <Card sx={{ mt: 3 }}>
+        <CardContent>
+          <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Edit Profile</Typography>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField fullWidth label="Display name" value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField fullWidth label="Location" value={form.location}
+                onChange={(e) => setForm({ ...form, location: e.target.value })} />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField fullWidth label="Bio" multiline rows={2} value={form.bio}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+            </Grid>
+          </Grid>
+          <Button variant="contained" sx={{ mt: 2.5 }} onClick={saveProfile}>Save Profile</Button>
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
+            Your display name appears in the header, profile menu and on your QR ticket pass.
+          </Typography>
+        </CardContent>
+      </Card>
+
+      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 4, mb: 2.5 }}>
+        {tabs.map((t) => (
+          <Button key={t.id} variant={tab === t.id ? "contained" : "outlined"} onClick={() => setTab(t.id)}>
+            {t.label}
+          </Button>
+        ))}
+      </Box>
+
+      {tab === "tickets" && (
+        tickets.length === 0 ? (
+          <EmptyState icon="🎟️" title="No tickets yet" text="Register for an event and your QR ticket pass will show up here."
+            actionLabel="Explore Events" href="#/explore" />
+        ) : (
+          <Box>
+            <Grid container spacing={3}>
+              {tickets.map((e) => (
+                <Grid item xs={12} sm={6} key={e.id}>
+                  <EventCard event={e} state={state} />
+                  <Button size="small" variant="outlined" sx={{ mt: 1 }}
+                    onClick={() => setTicketEvent(ticketEvent && ticketEvent.id === e.id ? null : e)}>
+                    {ticketEvent && ticketEvent.id === e.id ? "Hide QR Ticket" : "View QR Ticket"}
+                  </Button>
+                </Grid>
+              ))}
+            </Grid>
+            {ticketEvent && <TicketPass event={ticketEvent} />}
+          </Box>
+        )
+      )}
+
+      {tab === "liked" && (
+        liked.length === 0 ? (
+          <EmptyState icon="❤️" title="No liked events yet" text="Tap the heart on any event to save it here."
+            actionLabel="Browse Events" href="#/explore" />
+        ) : <Feed title="" subtitle="" events={liked} state={state} />
+      )}
+
+      {tab === "created" && (
+        created.length === 0 ? (
+          <EmptyState icon="✨" title="You haven't created an event yet" text="Publish your first event — it appears instantly across Evofy."
+            actionLabel="Create an Event" href="#/create-feed" />
+        ) : (
+          <Grid container spacing={3}>
+            {created.map((e) => (
+              <Grid item xs={12} sm={6} key={e.id}>
+                <EventCard event={e} state={state} />
+                <Box sx={{ display: "flex", gap: 1, mt: 1, flexWrap: "wrap" }}>
+                  <Button size="small" variant="outlined" href={`#/edit/${e.id}`}>Edit</Button>
+                  <Button size="small" variant="outlined" onClick={() => duplicateMyEvent(e, refresh)}>Duplicate</Button>
+                  <Button size="small" variant="outlined" color="error" onClick={() => deleteMyEvent(e, refresh)}>Delete</Button>
+                </Box>
+              </Grid>
+            ))}
+          </Grid>
+        )
+      )}
+
+      {tab === "communities" && (
+        joinedCommunities.length === 0 ? (
+          <EmptyState icon="🌐" title="No communities joined yet" text="Join a community to discover its events first."
+            actionLabel="Browse Communities" href="#/communities" />
+        ) : (
+          <Grid container spacing={3}>
+            {joinedCommunities.map((c) => (
+              <Grid item xs={12} sm={6} key={c.name}>
+                <Card sx={{ height: "100%" }}>
+                  <CardContent>
+                    <Chip label={c.category} size="small" color="secondary" sx={{ mb: 1 }} />
+                    <Typography variant="h6" sx={{ fontWeight: 700 }}>{c.name}</Typography>
+                    <Typography variant="body2" sx={{ mt: 1 }}>{c.about}</Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                      👥 {(c.members + 1).toLocaleString("en-IN")} members
+                    </Typography>
+                  </CardContent>
+                  <CardActions sx={{ px: 2, pb: 2, gap: 1 }}>
+                    <Button href={`#/explore?cat=${encodeURIComponent(c.category)}`}>View Events</Button>
+                    <Button color="error" onClick={() => leaveCommunity(c.name)}>Leave</Button>
+                  </CardActions>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        )
+      )}
+
+      {tab === "settings" && (
+        <Card>
+          <CardContent>
+            <Typography variant="h6" sx={{ fontWeight: 800 }}>Account Settings</Typography>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2, mt: 2.5, flexWrap: "wrap" }}>
+              <Box>
+                <Typography sx={{ fontWeight: 700 }}>Dark mode</Typography>
+                <Typography variant="body2" color="text.secondary">Saved on this device.</Typography>
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography variant="body2">{dark ? "On 🌙" : "Off ☀️"}</Typography>
+                <Switch checked={!!dark} onChange={toggleDark} inputProps={{ "aria-label": "Dark mode" }} />
+              </Box>
+            </Box>
+            <Divider sx={{ my: 3 }} />
+            <Typography sx={{ fontWeight: 700 }}>Change password</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Demo account — the new password is stored in this browser and used at login.
+              Default: {session.role === "admin" ? ADMIN_USER.password : DEMO_USER.password}
+            </Typography>
+            {pwError && <Alert severity="error" sx={{ mb: 2 }}>{pwError}</Alert>}
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={4}>
+                <TextField fullWidth type="password" label="Current password" value={pw.current}
+                  onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField fullWidth type="password" label="New password" value={pw.next}
+                  onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField fullWidth type="password" label="Confirm new password" value={pw.confirm}
+                  onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
+              </Grid>
+            </Grid>
+            <Box sx={{ display: "flex", gap: 1.5, mt: 2.5, flexWrap: "wrap" }}>
+              <Button variant="contained" onClick={submitPassword}>Change Password</Button>
+              <Button variant="outlined" onClick={() => { resetPassword(); setPwError(""); toast("Password reset to the demo default 🔐"); }}>
+                Reset password to default
+              </Button>
+            </Box>
+            <Divider sx={{ my: 3 }} />
+            <Button variant="outlined" color="error" size="large" onClick={() => {
+              logoutDemo();
+              toast("Logged out. See you soon! 👋");
+              window.location.hash = "/login";
+            }}>
+              Log Out
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </Box>
+  );
+}
+
 /* ---------------- Login ---------------- */
 
 export function LoginPage({ dark, toggleDark }) {
@@ -1089,15 +1755,16 @@ export function LoginPage({ dark, toggleDark }) {
   const doLogin = (em, pw) => {
     setTouched(true);
     if (!em.trim() || !pw) { setError("Please enter your email and password."); return; }
-    if (loginDemo(em, pw)) {
+    const account = loginDemo(em, pw);
+    if (account) {
       setError("");
-      toast(`Welcome back, ${DEMO_USER.name}! 👋`);
-      window.location.hash = "/home";
+      toast(`Welcome back, ${getProfile(account.email).name}! 👋`);
+      window.location.hash = account.role === "admin" ? "/admin" : "/home";
     } else {
-      setError("Invalid email or password. Use the demo credentials shown below.");
+      setError("Invalid email or password. Use one of the demo accounts shown below.");
     }
   };
-  const useDemo = () => { setEmail(DEMO_USER.email); setPassword(DEMO_USER.password); setError(""); };
+  const fillAccount = (account) => { setEmail(account.email); setPassword(effectivePassword(account)); setError(""); };
 
   return (
     <Box sx={{
@@ -1164,23 +1831,35 @@ export function LoginPage({ dark, toggleDark }) {
             </Button>
             <Box sx={{ mt: 3, p: 2.5, borderRadius: 3, border: "1.5px dashed", borderColor: "primary.main",
                 bgcolor: (theme) => theme.palette.mode === "dark" ? "rgba(77,178,255,.08)" : "rgba(91,46,229,.06)" }}>
-              <Typography sx={{ fontWeight: 800 }}>🧪 Demo credentials</Typography>
-              <Typography variant="body2" sx={{ mt: 1, fontFamily: "monospace" }}>
-                Email: {DEMO_USER.email}
-              </Typography>
-              <Typography variant="body2" sx={{ fontFamily: "monospace" }}>
-                Password: {DEMO_USER.password}
-              </Typography>
-              <Box sx={{ display: "flex", gap: 1.5, mt: 2, flexWrap: "wrap" }}>
-                <Button variant="outlined" onClick={useDemo}>Use demo credentials</Button>
-                <Button variant="contained" color="secondary"
-                  onClick={() => doLogin(DEMO_USER.email, DEMO_USER.password)}>
-                  Login as demo user
-                </Button>
-              </Box>
+              <Typography sx={{ fontWeight: 800 }}>🧪 Demo accounts — tap to try</Typography>
+              {[
+                { account: DEMO_USER, label: "👤 User account", hint: "Browse, register, QR tickets, profile" },
+                { account: ADMIN_USER, label: "🛡️ Admin account", hint: "Admin dashboard, manage events/users/communities" },
+              ].map(({ account, label, hint }) => (
+                <Box key={account.email} sx={{ mt: 2, p: 2, borderRadius: 2,
+                    bgcolor: (theme) => theme.palette.mode === "dark" ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.75)" }}>
+                  <Typography sx={{ fontWeight: 800 }}>{label}</Typography>
+                  <Typography variant="body2" color="text.secondary">{hint}</Typography>
+                  <Typography variant="body2" sx={{ mt: 1, fontFamily: "monospace" }}>
+                    Email: {account.email}
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "monospace" }}>
+                    Password: {account.password}
+                  </Typography>
+                  <Box sx={{ display: "flex", gap: 1.5, mt: 1.5, flexWrap: "wrap" }}>
+                    <Button variant="outlined" size="small" onClick={() => fillAccount(account)}>
+                      Use {account.role} credentials
+                    </Button>
+                    <Button variant="contained" size="small" color={account.role === "admin" ? "warning" : "secondary"}
+                      onClick={() => doLogin(account.email, effectivePassword(account))}>
+                      Login as {account.role}
+                    </Button>
+                  </Box>
+                </Box>
+              ))}
             </Box>
             <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 2.5 }}>
-              Demo account for recruiters and reviewers — no sign-up needed. © 2026 Evofy · Built by Winol Fernandes
+              Demo accounts for recruiters and reviewers — no sign-up needed. © 2026 Evofy · Built by Winol Fernandes
             </Typography>
           </Grid>
         </Grid>

@@ -8,16 +8,16 @@ Evofy is an event management system built with React. It provides a structured d
 
 ## Demo Login
 
-The app opens signed in as the demo user. If you log out, use these credentials on the login page:
+The app opens signed in as the demo user. If you log out, the login page shows both demo accounts with autofill and one-tap login buttons:
 
-- **Email:** `demo@evofy.app`
-- **Password:** `evofy123`
-
-(Or tap **Use demo credentials** / **Login as demo user** on the login page.)
+- 👤 **User account** — Email: `demo@evofy.app` · Password: `evofy123`
+- 🛡️ **Admin account** — Email: `admin@evofy.app` · Password: `admin123` (opens the Admin Dashboard)
 
 ## Features
 
-- **Demo login / logout** — session persisted in localStorage; login page shows the demo credentials with one-tap autofill
+- **Demo login / logout with roles** — user (`demo@evofy.app`) and admin (`admin@evofy.app`) demo accounts, session persisted in localStorage, login page shows both accounts with one-tap autofill/login
+- **Admin dashboard** (`#/admin`, admin only) — KPI cards, registrations-by-category chart, recent activity, all-events management (search/filter, View, Feature/Unfeature for the Home carousel, Delete), users management (enable/disable), communities management, events/users CSV export and **Reset demo data**
+- **User profile page** (`#/profile`) — avatar, role badge, stats, edit profile (name reflected in header and QR ticket), My Tickets with QR pass, Liked Events, My Created Events, Communities Joined, account settings (dark mode, change/reset password, log out)
 - **Professional home page** — gradient hero with event search, category chips and live stats, featured carousel, Trending Now rail and Upcoming Events, with hover-lift cards, date badges, countdown timers, seats-left capacity bars and Free/₹ price badges
 - Home, Popular, Explore (search + category/date/price filters + sorting), All, Tech Events and Best of Events feeds with seeded Mangaluru events
 - **Event details page** — banner, agenda, venue, capacity, discussion/comments, Share and Add to Calendar (.ics)

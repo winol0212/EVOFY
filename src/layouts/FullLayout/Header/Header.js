@@ -23,6 +23,7 @@ import {
   Avatar,
   Divider,
   Badge,
+  Chip,
   ListItemIcon,
 } from "@mui/material";
 
@@ -232,7 +233,7 @@ const Header = (props) => {
               sx={{
                 width: "34px",
                 height: "34px",
-                bgcolor: "primary.main",
+                bgcolor: sessionUser && sessionUser.role === "admin" ? "warning.main" : "primary.main",
                 fontSize: 13,
                 fontWeight: 700,
               }}
@@ -242,6 +243,9 @@ const Header = (props) => {
             <Box sx={{ ml: 1.25, textAlign: "left", display: { xs: "none", md: "block" } }}>
               <Typography variant="body2" sx={{ fontWeight: 700, lineHeight: 1.15 }}>
                 {sessionUser ? sessionUser.name : "Demo User"}
+                {sessionUser && sessionUser.role === "admin" && (
+                  <Chip label="Admin" size="small" color="warning" sx={{ ml: 0.75, height: 18, fontSize: 10, fontWeight: 800 }} />
+                )}
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.15 }}>
                 {sessionUser ? sessionUser.email : "demo@evofy.app"}
@@ -268,9 +272,15 @@ const Header = (props) => {
           <Box sx={{ px: 2, py: 1.5 }}>
             <Typography sx={{ fontWeight: 800 }}>{sessionUser ? sessionUser.name : "Demo User"}</Typography>
             <Typography variant="body2" color="text.secondary">{sessionUser ? sessionUser.email : "demo@evofy.app"}</Typography>
-            <Typography variant="caption" color="text.secondary">🎟️ {ticketCount} ticket(s) booked</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {sessionUser && sessionUser.role === "admin" ? "🛡️ Admin account" : "👤 User account"} · 🎟️ {ticketCount} ticket(s) booked
+            </Typography>
           </Box>
           <Divider />
+          <MenuItem onClick={go("/profile")}>My Profile</MenuItem>
+          {sessionUser && sessionUser.role === "admin" && (
+            <MenuItem onClick={go("/admin")}>🛡️ Admin Dashboard</MenuItem>
+          )}
           <MenuItem onClick={go("/explore")}>Browse events</MenuItem>
           <MenuItem onClick={go("/my-events")}>Manage my events</MenuItem>
           <Divider />
@@ -279,7 +289,7 @@ const Header = (props) => {
           <MenuItem onClick={go("/communities")}>Following</MenuItem>
           <MenuItem onClick={go("/analytics")}>Organiser analytics</MenuItem>
           <Divider />
-          <MenuItem onClick={go("/privacy")}>
+          <MenuItem onClick={go("/profile?tab=settings")}>
             <ListItemIcon>
               <SettingsOutlinedIcon fontSize="small" />
             </ListItemIcon>

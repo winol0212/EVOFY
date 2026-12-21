@@ -9,7 +9,7 @@ import {
   HomePage, PopularPage, ExplorePage, AllPage, CreateEventPage,
   TechFeedPage, CommunitiesPage, BestOfPage, RulesPage, PrivacyPage, TermsPage,
   EventDetailPage, EditEventPage, MyEventsPage, CalendarPage, AnalyticsPage,
-  LoginPage, getSession,
+  LoginPage, AdminPage, ProfilePage, getSession,
 } from "./views/events/Events";
 
 const Dashboard1 = lazy(() => import("./views/dashboards/Dashboard1.js"));
@@ -34,6 +34,8 @@ const PAGES = {
   "/my-events": MyEventsPage,
   "/calendar": CalendarPage,
   "/analytics": AnalyticsPage,
+  "/admin": AdminPage,
+  "/profile": ProfilePage,
   "/rules": RulesPage,
   "/privacy": PrivacyPage,
   "/terms": TermsPage,
@@ -52,6 +54,10 @@ const currentPath = () => window.location.hash.replace(/^#/, "") || "/home";
 
 const resolvePage = (path) => {
   const [cleanPath, queryString] = path.split("?");
+  if (cleanPath === "/profile" && queryString) {
+    const params = new URLSearchParams(queryString);
+    return { Page: ProfilePage, props: { initialTab: params.get("tab") || "tickets" } };
+  }
   if (cleanPath === "/explore" && queryString) {
     const params = new URLSearchParams(queryString);
     return { Page: ExplorePage, props: { initialQ: params.get("q") || "", initialCat: params.get("cat") || "All" } };
@@ -127,7 +133,7 @@ const App = () => {
       ) : (
         <FullLayout dark={dark} toggleDark={toggleDark}>
           <Suspense key={path} fallback={<Spinner />}>
-            <Page key={path} {...props} />
+            <Page key={path} dark={dark} toggleDark={toggleDark} {...props} />
           </Suspense>
         </FullLayout>
       )}
