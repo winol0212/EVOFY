@@ -19,6 +19,16 @@ import img5 from "../../assets/images/big/img5.jpg";
 import img6 from "../../assets/images/big/img6.jpg";
 import img7 from "../../assets/images/big/img7.jpg";
 import socialbg from "../../assets/images/big/socialbg.jpg";
+import blogBg from "../../assets/images/backgrounds/blog-bg.jpg";
+import blogBg2 from "../../assets/images/backgrounds/blog-bg2.jpg";
+import detailImg from "../../assets/images/backgrounds/detail-img.jpg";
+import profileBg from "../../assets/images/backgrounds/profilebg.jpg";
+import bgU1 from "../../assets/images/backgrounds/u1.jpg";
+import bgU2 from "../../assets/images/backgrounds/u2.jpg";
+import bgU3 from "../../assets/images/backgrounds/u3.jpg";
+import bgU4 from "../../assets/images/backgrounds/u4.jpg";
+import prd1 from "../../assets/images/big/prd1.jpg";
+import prd4 from "../../assets/images/big/prd4.jpg";
 
 const CATEGORIES = ["Tech", "Cultural", "Sports", "Workshop", "College", "Music"];
 
@@ -109,15 +119,38 @@ export const resetPassword = () => {
 };
 
 const SEED = [
-  { id: "e1", title: "HackMangaluru 2026 — 24 Hour Hackathon", category: "Tech", date: "2027-01-16", time: "9:00 AM", venue: "St. Agnes College, Mangaluru", description: "Build, pitch and demo in 24 hours. Teams of 2–4, mentors from local startups, prizes for the top three hacks.", attendees: 342, likes: 218, rating: 4.9, image: img1, organizer: "MCA Department", capacity: 400, price: 299, agenda: ["9:00 AM — Registration & team formation", "10:00 AM — Hacking begins", "4:00 PM — Mentor rounds", "Next day 10:00 AM — Demos & prizes"] },
-  { id: "e2", title: "Coastal Cultural Fest — Nritya 2027", category: "Cultural", date: "2027-02-05", time: "10:00 AM", venue: "St. Aloysius College Auditorium", description: "Dance, music, fashion walk and street play competitions celebrating Tulu Nadu culture.", attendees: 860, likes: 540, rating: 4.8, image: img2, organizer: "Cultural Committee", capacity: 1000, price: 149, agenda: ["10:00 AM — Inauguration", "11:00 AM — Group dance", "2:00 PM — Street play", "5:00 PM — Fashion walk & results"] },
+  { id: "e1", title: "HackMangaluru 2026 — 24 Hour Hackathon", category: "Tech", date: "2027-01-16", time: "9:00 AM", venue: "St. Agnes College, Mangaluru", description: "Build, pitch and demo in 24 hours. Teams of 2–4, mentors from local startups, prizes for the top three hacks.", attendees: 342, likes: 218, rating: 4.9, image: img1, organizer: "MCA Department", capacity: 400, price: 299, featured: true, agenda: ["9:00 AM — Registration & team formation", "10:00 AM — Hacking begins", "4:00 PM — Mentor rounds", "Next day 10:00 AM — Demos & prizes"] },
+  { id: "e2", title: "Coastal Cultural Fest — Nritya 2027", category: "Cultural", date: "2027-02-05", time: "10:00 AM", venue: "St. Aloysius College Auditorium", description: "Dance, music, fashion walk and street play competitions celebrating Tulu Nadu culture.", attendees: 860, likes: 540, rating: 4.8, image: img2, organizer: "Cultural Committee", capacity: 1000, price: 149, featured: true, agenda: ["10:00 AM — Inauguration", "11:00 AM — Group dance", "2:00 PM — Street play", "5:00 PM — Fashion walk & results"] },
   { id: "e3", title: "Data Analytics with Python Workshop", category: "Workshop", date: "2027-01-23", time: "9:30 AM", venue: "PG Computer Lab, St. Agnes College", description: "Hands-on session on Pandas, SQL and Tableau dashboards with a real retail dataset. Bring your laptop.", attendees: 128, likes: 164, rating: 4.9, image: img3, organizer: "Data Science Club", capacity: 150, price: 0, agenda: ["9:30 AM — Python & Pandas basics", "11:00 AM — SQL for analysis", "1:30 PM — Tableau dashboards", "3:30 PM — Mini project & certificates"] },
   { id: "e4", title: "Inter-College Cricket Tournament", category: "Sports", date: "2027-02-12", time: "8:00 AM", venue: "Nehru Maidan, Mangaluru", description: "T20 knockout tournament between 16 colleges from Dakshina Kannada. Registrations open for squads of 15.", attendees: 415, likes: 301, rating: 4.7, image: img5, organizer: "Sports Council", capacity: 600, price: 0, agenda: ["8:00 AM — Team reporting", "9:00 AM — League matches", "2:00 PM — Semi-finals", "5:30 PM — Final & trophy"] },
   { id: "e5", title: "React & Modern Web Dev Bootcamp", category: "Tech", date: "2027-01-30", time: "10:00 AM", venue: "Innovation Hub, Kadri", description: "Two-day bootcamp: React hooks, routing, Material UI and deploying your first full-stack app.", attendees: 203, likes: 187, rating: 4.8, image: img6, organizer: "DevMangaluru", capacity: 250, price: 499, agenda: ["Day 1 — React hooks & routing", "Day 1 — Material UI design", "Day 2 — APIs & deployment", "Day 2 — Project showcase"] },
   { id: "e6", title: "Beach Cleanup & Awareness Drive", category: "College", date: "2027-01-10", time: "6:30 AM", venue: "Panambur Beach", description: "Join NSS volunteers for a sunrise beach cleanup followed by a plastic-awareness talk.", attendees: 176, likes: 142, rating: 4.6, image: img7, organizer: "NSS Unit", capacity: 300, price: 0, agenda: ["6:30 AM — Assembly & gloves distribution", "7:00 AM — Cleanup drive", "9:00 AM — Plastic-awareness talk", "9:45 AM — Group photo & refreshments"] },
   { id: "e7", title: "Yakshagana Night — Bayalata", category: "Cultural", date: "2027-02-20", time: "6:00 PM", venue: "Town Hall, Mangaluru", description: "A traditional Yakshagana performance with live chende and maddale, open to all students.", attendees: 520, likes: 388, rating: 4.9, image: socialbg, organizer: "Heritage Club", capacity: 700, price: 199, agenda: ["6:00 PM — Doors open", "6:30 PM — Poorvaranga", "7:30 PM — Main prasanga", "10:00 PM — Mangalam"] },
-  { id: "e8", title: "Career Fair & Internship Expo", category: "College", date: "2027-02-27", time: "9:00 AM", venue: "St. Agnes College Main Hall", description: "Meet 25+ companies hiring interns in data analytics, web development and IT support.", attendees: 640, likes: 402, rating: 4.7, image: img2, organizer: "Placement Cell", capacity: 800, price: 0, agenda: ["9:00 AM — Registration", "10:00 AM — Company stalls open", "1:00 PM — Resume review desk", "3:00 PM — On-the-spot interviews"] },
+  { id: "e8", title: "Career Fair & Internship Expo", category: "College", date: "2027-02-27", time: "9:00 AM", venue: "St. Agnes College Main Hall", description: "Meet 25+ companies hiring interns in data analytics, web development and IT support.", attendees: 640, likes: 402, rating: 4.7, image: img2, organizer: "Placement Cell", capacity: 800, price: 0, featured: true, agenda: ["9:00 AM — Registration", "10:00 AM — Company stalls open", "1:00 PM — Resume review desk", "3:00 PM — On-the-spot interviews"] },
   { id: "e9", title: "Acoustic Evening — Open Mic", category: "Music", date: "2027-01-18", time: "5:30 PM", venue: "Café by the Coast, Bejai", description: "Open mic for singers and instrumentalists. Register to perform or just come and listen.", attendees: 94, likes: 121, rating: 4.5, image: img3, organizer: "Music Society", capacity: 120, price: 99, agenda: ["5:30 PM — Performer check-in", "6:00 PM — Open mic set 1", "7:30 PM — Open mic set 2", "9:00 PM — Jam session"] },
+  { id: "e10", title: "AI & Machine Learning Summit", category: "Tech", date: "2026-11-14", time: "9:00 AM", venue: "Sahyadri College, Adyar", description: "Keynotes and demos on LLMs, computer vision and ML careers, with student project showcases.", attendees: 388, likes: 264, rating: 4.8, image: blogBg, organizer: "AI & ML Society", capacity: 420, price: 249, agenda: ["9:00 AM — Keynote: AI in 2026", "11:00 AM — LLM hands-on lab", "2:00 PM — Student project demos", "4:30 PM — Panel & networking"] },
+  { id: "e11", title: "Tulu Theatre Evening — Rangabhoomi", category: "Cultural", date: "2026-11-21", time: "5:30 PM", venue: "Town Hall, Mangaluru", description: "Two celebrated Tulu plays by local theatre troupes, celebrating coastal storytelling.", attendees: 462, likes: 301, rating: 4.7, image: bgU1, organizer: "Cultural Committee", capacity: 550, price: 149, agenda: ["5:30 PM — Doors open", "6:00 PM — Play 1: Koti Chennaya", "7:45 PM — Interval & folk songs", "8:15 PM — Play 2 & felicitation"] },
+  { id: "e12", title: "Sunrise Yoga & Fitness Fest", category: "Sports", date: "2026-11-28", time: "6:00 AM", venue: "Kadri Park, Mangaluru", description: "Guided yoga, zumba and a 3K fun walk for students and families. Mats provided.", attendees: 274, likes: 198, rating: 4.6, image: bgU2, organizer: "Fitness & Yoga Circle", capacity: 320, price: 0, agenda: ["6:00 AM — Sunrise yoga", "7:15 AM — Zumba session", "8:00 AM — 3K fun walk", "9:00 AM — Healthy breakfast stalls"] },
+  { id: "e13", title: "UI/UX Design Sprint Workshop", category: "Workshop", date: "2026-12-05", time: "10:00 AM", venue: "Innovation Hub, Kadri", description: "Design a mobile app in a day: research, wireframes, Figma prototyping and usability testing.", attendees: 96, likes: 132, rating: 4.8, image: detailImg, organizer: "UI/UX Design Guild", capacity: 110, price: 349, agenda: ["10:00 AM — Design thinking basics", "11:30 AM — Wireframes in Figma", "2:00 PM — Prototype & test", "4:30 PM — Showcase & feedback"] },
+  { id: "e14", title: "Winter Code Camp — Python Basics", category: "Tech", date: "2026-12-12", time: "9:30 AM", venue: "PG Computer Lab, St. Agnes College", description: "A beginner-friendly Python camp covering loops, functions, files and a mini project.", attendees: 141, likes: 176, rating: 4.9, image: img3, organizer: "DevMangaluru", capacity: 150, price: 0, agenda: ["9:30 AM — Python setup & basics", "11:00 AM — Functions & files", "1:30 PM — Mini project build", "3:30 PM — Demo & certificates"] },
+  { id: "e15", title: "Christmas Carol & Choir Night", category: "Music", date: "2026-12-19", time: "6:30 PM", venue: "Milagres Church Hall, Hampankatta", description: "College choirs perform classic carols and contemporary Christmas arrangements.", attendees: 512, likes: 430, rating: 4.9, image: socialbg, organizer: "Classical Music Sabha", capacity: 600, price: 99, agenda: ["6:30 PM — Choir procession", "7:00 PM — Classic carols", "8:00 PM — Contemporary set", "9:00 PM — Community sing-along"] },
+  { id: "e16", title: "Coastal Food Festival — Kudla Ruchi", category: "Cultural", date: "2026-12-27", time: "11:00 AM", venue: "Karavali Utsav Grounds, Lalbagh", description: "Neer dosa, kori rotti, ghee roast and 40+ coastal stalls with live cooking demos.", attendees: 1180, likes: 864, rating: 4.8, image: blogBg2, organizer: "Cultural Committee", capacity: 1500, price: 99, featured: true, agenda: ["11:00 AM — Festival opens", "12:30 PM — Live cooking demo", "4:00 PM — Eating contest", "7:00 PM — Folk music & closing"] },
+  { id: "e17", title: "New Year Eve Beach Concert", category: "Music", date: "2026-12-30", time: "7:00 PM", venue: "Panambur Beach", description: "Local bands, DJ night and fireworks by the sea to welcome the new year.", attendees: 1420, likes: 1105, rating: 4.7, image: img7, organizer: "Music Society", capacity: 1600, price: 499, featured: true, agenda: ["7:00 PM — Opening bands", "9:00 PM — Headline concert", "11:00 PM — DJ set", "12:00 AM — Fireworks"] },
+  { id: "e18", title: "Startup Pitch Day — Mangaluru Founders", category: "College", date: "2027-01-03", time: "10:00 AM", venue: "KEONICS IT Park, Derebail", description: "Twelve student startups pitch to angel investors and mentors from the coastal ecosystem.", attendees: 286, likes: 214, rating: 4.6, image: prd1, organizer: "Entrepreneurship Cell", capacity: 350, price: 0, agenda: ["10:00 AM — Founder pitches round 1", "12:00 PM — Investor panel", "2:00 PM — Pitches round 2", "4:00 PM — Awards & networking"] },
+  { id: "e19", title: "Photography Walk — Old Mangaluru", category: "Cultural", date: "2027-01-06", time: "6:30 AM", venue: "Sultan Battery, Boloor", description: "Golden-hour photo walk through heritage streets, markets and the riverfront. All cameras welcome.", attendees: 88, likes: 154, rating: 4.8, image: bgU3, organizer: "Photography & Film Club", capacity: 100, price: 149, agenda: ["6:30 AM — Meet & briefing", "7:00 AM — Heritage street walk", "8:30 AM — Market photography", "9:30 AM — Review & coffee"] },
+  { id: "e20", title: "Cloud & DevOps Masterclass", category: "Workshop", date: "2027-01-08", time: "9:00 AM", venue: "Infosys Campus, Mudipu", description: "Deploy real apps with Docker, CI/CD pipelines and cloud monitoring in this expert-led masterclass.", attendees: 231, likes: 196, rating: 4.8, image: img6, organizer: "DevMangaluru", capacity: 260, price: 599, agenda: ["9:00 AM — Cloud fundamentals", "11:00 AM — Docker & containers", "2:00 PM — CI/CD pipelines", "4:00 PM — Monitoring & Q&A"] },
+  { id: "e21", title: "Inter-College Basketball League", category: "Sports", date: "2027-01-12", time: "4:00 PM", venue: "Mangala Stadium, Urwa", description: "Eight college teams battle in a floodlit evening basketball league.", attendees: 340, likes: 228, rating: 4.5, image: img5, organizer: "Sports Council", capacity: 500, price: 0, agenda: ["4:00 PM — Quarter-finals", "6:00 PM — Semi-finals", "8:00 PM — Final", "9:30 PM — Trophy ceremony"] },
+  { id: "e22", title: "Excel to Insights — Data Workshop", category: "Workshop", date: "2027-01-14", time: "9:30 AM", venue: "Canara College, Kodialbail", description: "Pivot tables, dashboards and storytelling with data for commerce and MCA students.", attendees: 118, likes: 143, rating: 4.7, image: detailImg, organizer: "Data Science Club", capacity: 140, price: 199, agenda: ["9:30 AM — Data cleaning in Excel", "11:00 AM — Pivot tables & charts", "1:30 PM — Dashboard building", "3:30 PM — Present your insights"] },
+  { id: "e23", title: "Battle of Bands — Coastal Clash", category: "Music", date: "2027-01-20", time: "5:00 PM", venue: "St. Aloysius College Ground", description: "Ten college bands, three rounds, one trophy. Rock, fusion and original compositions.", attendees: 690, likes: 512, rating: 4.8, image: img2, organizer: "Music Society", capacity: 800, price: 199, featured: true, agenda: ["5:00 PM — Round 1: covers", "7:00 PM — Round 2: originals", "8:30 PM — Finalists", "9:30 PM — Results & jam"] },
+  { id: "e24", title: "Cybersecurity Awareness Conclave", category: "Tech", date: "2027-01-25", time: "9:00 AM", venue: "Yenepoya University, Deralakatte", description: "Ethical hacking demos, phishing defence and careers in cybersecurity with industry experts.", attendees: 356, likes: 287, rating: 4.7, image: blogBg, organizer: "AI & ML Society", capacity: 400, price: 299, agenda: ["9:00 AM — Threat landscape 2027", "11:00 AM — Live hacking demo", "2:00 PM — Defence lab", "4:00 PM — Careers panel"] },
+  { id: "e25", title: "Blood Donation & Health Camp", category: "College", date: "2027-01-27", time: "9:00 AM", venue: "Father Muller Medical College, Kankanady", description: "Donate blood, get a free health screening and learn first-aid basics from medical staff.", attendees: 428, likes: 356, rating: 4.9, image: profileBg, organizer: "NSS Unit", capacity: 600, price: 0, agenda: ["9:00 AM — Registration & screening", "10:00 AM — Blood donation", "1:00 PM — First-aid workshop", "3:00 PM — Felicitation"] },
+  { id: "e26", title: "Classical Dance Arangetram Showcase", category: "Cultural", date: "2027-02-02", time: "5:30 PM", venue: "Dr. TMA Pai Hall, KMC Attavar", description: "Bharatanatyam and Mohiniyattam performances by graduating students of coastal dance schools.", attendees: 298, likes: 241, rating: 4.9, image: bgU4, organizer: "Classical Music Sabha", capacity: 400, price: 249, agenda: ["5:30 PM — Invocation", "6:00 PM — Bharatanatyam recital", "7:30 PM — Mohiniyattam recital", "8:45 PM — Finale"] },
+  { id: "e27", title: "Marathon Mangaluru — Coastal Run 10K", category: "Sports", date: "2027-02-08", time: "5:30 AM", venue: "Tannirbhavi Beach Road", description: "10K and 5K coastal run at sunrise with timing chips, medals and breakfast.", attendees: 920, likes: 640, rating: 4.8, image: img7, organizer: "Fitness & Yoga Circle", capacity: 1000, price: 399, featured: true, agenda: ["5:30 AM — Warm-up & flag-off 10K", "6:00 AM — Flag-off 5K", "7:30 AM — Finishers & medals", "8:30 AM — Prize distribution"] },
+  { id: "e28", title: "Flutter App Development Workshop", category: "Workshop", date: "2027-02-15", time: "9:30 AM", venue: "Srinivas University, Mukka", description: "Build and publish a cross-platform mobile app with Flutter and Firebase in one day.", attendees: 164, likes: 171, rating: 4.7, image: img1, organizer: "DevMangaluru", capacity: 180, price: 449, agenda: ["9:30 AM — Flutter setup & widgets", "11:30 AM — Firebase integration", "2:00 PM — Build your app", "4:30 PM — Publish & demo"] },
+  { id: "e29", title: "Sufi & Fusion Music Night", category: "Music", date: "2027-02-24", time: "6:30 PM", venue: "Ocean Pearl Hall, Navabharath Circle", description: "An evening of Sufi poetry, qawwali and Indo-fusion under the stars.", attendees: 374, likes: 318, rating: 4.8, image: socialbg, organizer: "Music Society", capacity: 450, price: 599, agenda: ["6:30 PM — Poetry recital", "7:15 PM — Qawwali set", "8:30 PM — Fusion finale", "9:30 PM — Closing"] },
+  { id: "e30", title: "Research Paper Writing Bootcamp", category: "College", date: "2027-03-03", time: "10:00 AM", venue: "Mangaluru University, Konaje", description: "From idea to IEEE format: literature review, citations, plagiarism checks and submission tips.", attendees: 132, likes: 118, rating: 4.6, image: blogBg2, organizer: "Entrepreneurship Cell", capacity: 160, price: 0, agenda: ["10:00 AM — Choosing a topic", "11:30 AM — Literature review", "2:00 PM — Writing & citations", "4:00 PM — Submission clinic"] },
+  { id: "e31", title: "Women in Tech — Coastal Conference", category: "Tech", date: "2027-03-10", time: "9:00 AM", venue: "St. Agnes College, Mangaluru", description: "Talks, mentorship circles and a project expo celebrating women in technology.", attendees: 445, likes: 389, rating: 4.9, image: prd4, organizer: "AI & ML Society", capacity: 500, price: 149, featured: true, agenda: ["9:00 AM — Opening keynote", "11:00 AM — Mentorship circles", "2:00 PM — Project expo", "4:30 PM — Awards"] },
+  { id: "e32", title: "Annual Sports Day & Athletics Meet", category: "Sports", date: "2027-03-17", time: "8:00 AM", venue: "Mangala Stadium, Urwa", description: "Track, field and relay events with inter-department championship trophies.", attendees: 560, likes: 342, rating: 4.6, image: img5, organizer: "Sports Council", capacity: 800, price: 0, agenda: ["8:00 AM — March past", "9:00 AM — Track events", "1:00 PM — Field events", "4:30 PM — Relays & prizes"] },
 ];
 
 const COMMUNITIES = [
@@ -127,14 +160,73 @@ const COMMUNITIES = [
   { name: "Sports Council", members: 1430, about: "Tournaments, trials and fitness drives.", category: "Sports" },
   { name: "Music Society", members: 780, about: "Open mics, gigs and jam sessions.", category: "Music" },
   { name: "NSS Unit", members: 905, about: "Community service, cleanups and awareness drives.", category: "College" },
+  { name: "AI & ML Society", members: 1675, about: "Machine learning, LLMs, data science talks and project expos.", category: "Tech" },
+  { name: "Photography & Film Club", members: 642, about: "Photo walks, short-film screenings and editing workshops.", category: "Cultural" },
+  { name: "Entrepreneurship Cell", members: 1188, about: "Startup pitches, founder talks and innovation challenges.", category: "College" },
+  { name: "Fitness & Yoga Circle", members: 934, about: "Yoga mornings, marathons and campus fitness challenges.", category: "Sports" },
+  { name: "Classical Music Sabha", members: 517, about: "Carnatic concerts, dance recitals and heritage performances.", category: "Music" },
+  { name: "UI/UX Design Guild", members: 728, about: "Design sprints, Figma practice and portfolio reviews.", category: "Workshop" },
 ];
 
-const NAMES = ["Aarav Shetty", "Priya Nair", "Rohan D'Souza", "Sneha Rao", "Kiran Kumar", "Ananya Pai", "Vikram Hegde", "Divya Kamath", "Arjun Bhat", "Meera Fernandes", "Nikhil Suvarna", "Kavya Acharya", "Rahul Mendonca", "Shruti Kulkarni", "Aditya Rao", "Pooja Shetty", "Varun Nayak", "Ishita D'Silva", "Manoj Poojary", "Riya Thomas"];
+const NAMES = ["Aarav Shetty", "Priya Nair", "Rohan D'Souza", "Sneha Rao", "Kiran Kumar", "Ananya Pai", "Vikram Hegde", "Divya Kamath", "Arjun Bhat", "Meera Fernandes", "Nikhil Suvarna", "Kavya Acharya", "Rahul Mendonca", "Shruti Kulkarni", "Aditya Rao", "Pooja Shetty", "Varun Nayak", "Ishita D'Silva", "Manoj Poojary", "Riya Thomas", "Deepak Salian", "Anjali Menezes", "Sandeep Poojary", "Kritika Shetty", "Mohammed Rizwan", "Shreya Bhat", "Vinay Kumar", "Lisha D'Cunha", "Pranav Hegde", "Tanvi Rao", "Ashwin Karkera", "Nisha Bangera", "Rohit Saldanha", "Pavithra Nayak", "Gaurav Prabhu", "Sahana Kamath", "Dhanush Shetty", "Melita Fernandes", "Suraj Amin", "Keerthi Rao"];
 
 const load = (key, fallback) => {
   try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
 };
 const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+/* ---- Rich demo seed (v2) + merge migration ----
+   New seed events/communities/users live in code, so every browser sees them.
+   The demo user's own registrations/likes/communities/created events are merged
+   into localStorage exactly once per seed version: existing user-created events,
+   registrations, profile and password are never overwritten or wiped, and
+   anything the user removes after migrating stays removed. */
+export const SEED_VERSION = 2;
+const DEMO_CREATED = [
+  { id: "demo-mine-1", title: "MCA Portfolio & GitHub Showcase", category: "Tech", date: "2027-01-21", time: "2:00 PM", venue: "PG Block Seminar Hall, St. Agnes College", description: "MCA students demo their portfolios, GitHub projects and live deployments, with feedback from faculty and alumni.", attendees: 74, likes: 96, rating: 4.9, image: null, organizer: "You", capacity: 100, price: 0, agenda: ["2:00 PM — Portfolio demos", "3:00 PM — GitHub project walkthroughs", "4:00 PM — Alumni feedback", "4:45 PM — Best showcase awards"] },
+  { id: "demo-mine-2", title: "SQL & Dashboard Clinic", category: "Workshop", date: "2027-02-09", time: "10:00 AM", venue: "PG Computer Lab, St. Agnes College", description: "Bring your dataset: fix your SQL queries and polish your dashboards with peer reviews and live demos.", attendees: 58, likes: 63, rating: 4.8, image: null, organizer: "You", capacity: 80, price: 99, agenda: ["10:00 AM — SQL clinic: joins & window functions", "11:30 AM — Dashboard reviews", "1:30 PM — Live rebuild session", "3:00 PM — Showcase & certificates"] },
+  { id: "demo-mine-3", title: "Campus Acoustic Jam Session", category: "Music", date: "2027-03-06", time: "5:00 PM", venue: "St. Agnes College Amphitheatre", description: "An informal evening jam for singers, guitarists and percussionists. Bring an instrument or just listen.", attendees: 41, likes: 38, rating: 4.7, image: null, organizer: "You", capacity: 60, price: 149, agenda: ["5:00 PM — Warm-up circle", "5:45 PM — Open jam set 1", "7:00 PM — Open jam set 2", "8:00 PM — Group finale"] },
+];
+const DEMO_JOINED = ["e16", "e1", "e3", "e18", "e21", "e8", "e14", "demo-mine-1", "demo-mine-2", "demo-mine-3"];
+const DEMO_LIKED = ["e2", "e5", "e7", "e9", "e15", "e17", "e20", "e23", "e27", "e31"];
+const DEMO_COMMUNITIES = ["DevMangaluru", "Data Science Club", "AI & ML Society", "Music Society", "Entrepreneurship Cell"];
+const SEED_ACTIVITY = [
+  { text: "Coastal Food Festival crossed 1,100 registrations", when: "2 hours ago" },
+  { text: "New Year Eve Beach Concert is 89% housefull", when: "5 hours ago" },
+  { text: "HackMangaluru 2026 crossed 340 registrations", when: "Yesterday" },
+  { text: "AI & ML Society welcomed 48 new members this week", when: "Yesterday" },
+  { text: "Career Fair & Internship Expo added 5 new companies", when: "2 days ago" },
+  { text: "Marathon Mangaluru early-bird registrations opened", when: "2 days ago" },
+  { text: "Christmas Carol & Choir Night rated 4.9 by attendees", when: "3 days ago" },
+  { text: "Photography & Film Club published its January photo walk", when: "4 days ago" },
+  { text: "Battle of Bands shortlisted 10 college bands", when: "5 days ago" },
+  { text: "Winter Code Camp certificates were issued to 141 students", when: "1 week ago" },
+];
+export const migrateSeedData = () => {
+  try {
+    const version = Number(load("evofy-seed-version", 0)) || 0;
+    if (version >= SEED_VERSION) return false;
+    const union = (key, defaults) => {
+      const current = load(key, []);
+      const list = Array.isArray(current) ? current : [];
+      save(key, [...new Set([...list, ...defaults])]);
+    };
+    union("evofy-joined", DEMO_JOINED);
+    union("evofy-liked", DEMO_LIKED);
+    union("evofy-communities", DEMO_COMMUNITIES);
+    const created = load("evofy-created", []);
+    const createdList = Array.isArray(created) ? created : [];
+    const createdIds = new Set(createdList.map((e) => e && e.id));
+    save("evofy-created", [...createdList, ...DEMO_CREATED.filter((e) => !createdIds.has(e.id))]);
+    const activity = load("evofy-activity", []);
+    const activityList = Array.isArray(activity) ? activity : [];
+    const activityTexts = new Set(activityList.map((a) => a && a.text));
+    save("evofy-activity", [...activityList, ...SEED_ACTIVITY.filter((a) => !activityTexts.has(a.text))].slice(0, 30));
+    save("evofy-seed-version", SEED_VERSION);
+    return true;
+  } catch { return false; }
+};
+migrateSeedData();
 
 const normalize = (e) => ({
   time: "10:00 AM", capacity: 100, price: 0,
@@ -157,8 +249,18 @@ export const getCommunities = () => {
   const deleted = load("evofy-deleted-communities", []);
   return COMMUNITIES.filter((c) => !deleted.includes(c.name));
 };
-const defaultFeaturedIds = (events) =>
-  [...events].sort((a, b) => b.rating - a.rating || b.attendees - a.attendees).slice(0, 4).map((e) => e.id);
+const isPastEvent = (e) => {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return new Date(e.date + "T00:00:00") < today;
+};
+const defaultFeaturedIds = (events) => {
+  const upcoming = events.filter((e) => !isPastEvent(e));
+  const flagged = upcoming.filter((e) => e.featured)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const rest = upcoming.filter((e) => !e.featured)
+    .sort((a, b) => b.rating - a.rating || b.attendees - a.attendees);
+  return [...flagged, ...rest].slice(0, 6).map((e) => e.id);
+};
 export const getFeaturedIds = (events) => {
   const saved = load("evofy-featured", null);
   return Array.isArray(saved) ? saved : defaultFeaturedIds(events);
@@ -255,6 +357,7 @@ function EventCard({ event, state }) {
   const isJoined = state.joined.includes(event.id);
   const isLiked = state.liked.includes(event.id);
   const full = seatsLeft(event, isJoined) === 0 && !isJoined;
+  const past = isPastEvent(event);
   return (
     <Card sx={{ height: "100%", width: "100%", m: 0, display: "flex", flexDirection: "column", borderRadius: 3,
         transition: "transform .25s ease, box-shadow .25s ease",
@@ -298,9 +401,9 @@ function EventCard({ event, state }) {
         <CapacityBar event={event} isJoined={isJoined} />
       </CardContent>
       <CardActions sx={{ justifyContent: "space-between", px: 2, pb: 2, flexWrap: "wrap", rowGap: 1 }}>
-        <Button variant={isJoined ? "outlined" : "contained"} disabled={full} onClick={() => state.toggleJoin(event)}
+        <Button variant={isJoined ? "outlined" : "contained"} disabled={full || (past && !isJoined)} onClick={() => state.toggleJoin(event)}
           sx={{ whiteSpace: "nowrap", flexShrink: 0, minHeight: 40 }}>
-          {isJoined ? "Registered ✓" : full ? "Housefull" : "Join / Register"}
+          {isJoined ? "Registered ✓" : past ? "Completed" : full ? "Housefull" : "Join / Register"}
         </Button>
         <Box sx={{ display: "flex", alignItems: "center", marginLeft: "auto" }}>
           <Button onClick={() => goEvent(event.id)} sx={{ minHeight: 40 }}>Details</Button>
@@ -418,8 +521,10 @@ export function HomePage() {
   const state = useEventState();
   const [query, setQuery] = useState("");
   const events = [...getEvents()].sort((a, b) => a.date.localeCompare(b.date));
-  const trending = [...events].sort((a, b) => (b.attendees + b.likes) - (a.attendees + a.likes)).slice(0, 6);
-  const upcoming = events.slice(0, 6);
+  const future = events.filter((e) => !isPastEvent(e));
+  const trendingPool = future.length ? future : events;
+  const trending = [...trendingPool].sort((a, b) => (b.attendees + b.likes) - (a.attendees + a.likes)).slice(0, 6);
+  const upcoming = (future.length ? future : events).slice(0, 6);
   const totalAttendees = events.reduce((sum, e) => sum + e.attendees, 0);
   const avgRating = events.length ? (events.reduce((sum, e) => sum + Number(e.rating || 0), 0) / events.length).toFixed(1) : "—";
   const stats = [
@@ -542,13 +647,15 @@ export function ExplorePage({ initialQ = "", initialCat = "All" }) {
     const list = getEvents().filter((e) =>
       (cat === "All" || e.category === cat) &&
       (when === "Any time" || (when === "Today" && inDays(e, 0)) ||
-        (when === "This week" && inDays(e, 7)) || (when === "This month" && inDays(e, 31))) &&
+        (when === "This week" && inDays(e, 7)) || (when === "This month" && inDays(e, 31)) ||
+        (when === "Past events" && isPastEvent(e))) &&
       (price === "All prices" || (price === "Free" && e.price === 0) || (price === "Paid" && e.price > 0)) &&
       (e.title + e.venue + e.description + e.organizer).toLowerCase().includes(q.toLowerCase())
     );
     if (sort === "Popularity") list.sort((a, b) => (b.attendees + b.likes) - (a.attendees + a.likes));
     else if (sort === "Rating") list.sort((a, b) => b.rating - a.rating);
-    else list.sort((a, b) => a.date.localeCompare(b.date));
+    else list.sort((a, b) => (isPastEvent(a) - isPastEvent(b)) ||
+      (isPastEvent(a) ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
     return list;
   }, [q, cat, when, price, sort]);
   const sel = { flex: { xs: "1 1 40%", sm: "0 0 auto" }, minWidth: { xs: 0, sm: 150 } };
@@ -562,7 +669,7 @@ export function ExplorePage({ initialQ = "", initialCat = "All" }) {
           {["All", ...CATEGORIES].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
         </TextField>
         <TextField select label="Date" value={when} onChange={(e) => setWhen(e.target.value)} sx={sel}>
-          {["Any time", "Today", "This week", "This month"].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+          {["Any time", "Today", "This week", "This month", "Past events"].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
         </TextField>
         <TextField select label="Price" value={price} onChange={(e) => setPrice(e.target.value)} sx={sel}>
           {["All prices", "Free", "Paid"].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
@@ -702,11 +809,52 @@ export function duplicateMyEvent(event, after) {
 
 /* ---------------- Detail + ticket + comments ---------------- */
 
-const seedComments = (event) => [
-  { name: NAMES[event.id.charCodeAt(1) % NAMES.length], text: "Really looking forward to this! Registered with my friends.", when: "2 days ago" },
-  { name: NAMES[(event.id.charCodeAt(1) + 5) % NAMES.length], text: `Is parking available near ${event.venue.split(",")[0]}?`, when: "1 day ago" },
-  { name: event.organizer, text: "Thanks for the interest everyone — please reach 15 minutes early for check-in.", when: "5 hours ago" },
+const COMMENT_POOL = [
+  "Really looking forward to this! Registered with my friends.",
+  "The agenda looks packed. Which session should beginners not miss?",
+  "Attended last year — the organisation and volunteers were excellent.",
+  "Is there a student discount or group registration option?",
+  "Booked my ticket. Anyone travelling from Kadri or Bejai?",
+  "The venue is easy to reach by bus. See everyone there!",
+  "Will certificates be provided for participants?",
+  "This is exactly the kind of event Mangaluru needed. Great initiative!",
+  "Registered yesterday — the QR ticket came instantly. Smooth experience.",
+  "Hoping for a recording or slides after the event for those who miss it.",
+  "Our whole class is coming. Counting down the days!",
+  "Loved the previous edition. The speakers were very approachable.",
 ];
+const PAST_COMMENT_POOL = [
+  "What a day! The event was organised so well from start to finish.",
+  "Loved every session. Already waiting for the next edition.",
+  "The volunteers and check-in were super smooth. Great job, team!",
+  "Photos from the day are up on our community page — tag yourselves!",
+  "Best event I attended this semester, hands down.",
+  "Thank you to the organisers for a memorable experience.",
+];
+const seedComments = (event) => {
+  const hash = String(event.id).split("").reduce((sum, c) => sum + c.charCodeAt(0), 0);
+  const pool = isPastEvent(event) ? PAST_COMMENT_POOL : COMMENT_POOL;
+  const count = 5 + (hash % 3); // 5–7 comments per event
+  const whens = ["3 days ago", "2 days ago", "1 day ago", "12 hours ago", "5 hours ago", "2 hours ago", "1 hour ago"];
+  const comments = [];
+  for (let i = 0; i < count; i++) {
+    comments.push({
+      name: NAMES[(hash + i * 7) % NAMES.length],
+      text: i === 1 && !isPastEvent(event)
+        ? `Is parking available near ${event.venue.split(",")[0]}?`
+        : pool[(hash + i * 5) % pool.length],
+      when: whens[Math.min(i, whens.length - 1)],
+    });
+  }
+  comments.push({
+    name: event.organizer,
+    text: isPastEvent(event)
+      ? "Thank you everyone for making this event a success — see you at the next one!"
+      : "Thanks for the interest everyone — please reach 15 minutes early for QR check-in.",
+    when: "45 minutes ago",
+  });
+  return comments;
+};
 
 function TicketPass({ event }) {
   const attendee = (getSession() || DEMO_USER).name;
@@ -787,9 +935,9 @@ export function EventDetailPage({ id }) {
 
           <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mt: 3.5 }}>
             <Button variant={isJoined ? "outlined" : "contained"} size="large"
-              disabled={seatsLeft(event, isJoined) === 0 && !isJoined}
+              disabled={(seatsLeft(event, isJoined) === 0 || isPastEvent(event)) && !isJoined}
               onClick={() => state.toggleJoin(event)}>
-              {isJoined ? "Registered ✓ (tap to cancel)" : "Register for this Event"}
+              {isJoined ? "Registered ✓ (tap to cancel)" : isPastEvent(event) ? "Event Completed" : "Register for this Event"}
             </Button>
             <Button variant="outlined" size="large" onClick={() => state.toggleLike(event)}
               startIcon={isLiked ? <FavoriteIcon color="error" /> : <FavoriteBorderIcon />}>
@@ -890,9 +1038,13 @@ export function MyEventsPage() {
 
 export function CalendarPage() {
   const events = getEvents();
-  const first = [...events].sort((a, b) => a.date.localeCompare(b.date))[0];
   const [cursor, setCursor] = useState(() => {
-    const d = first ? new Date(first.date + "T00:00:00") : new Date();
+    const now = new Date();
+    const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    if (events.some((e) => e.date.startsWith(thisMonth))) return new Date(now.getFullYear(), now.getMonth(), 1);
+    const next = events.filter((e) => !isPastEvent(e)).sort((a, b) => a.date.localeCompare(b.date))[0]
+      || [...events].sort((a, b) => a.date.localeCompare(b.date))[0];
+    const d = next ? new Date(next.date + "T00:00:00") : now;
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const year = cursor.getFullYear(), month = cursor.getMonth();
@@ -954,15 +1106,19 @@ const simulatedAttendees = (events, joined) => {
   const rows = [];
   events.forEach((e) => {
     const seed = e.id.split("").reduce((s, c) => s + c.charCodeAt(0), 0);
-    const count = Math.min(4, Math.max(1, Math.round(e.attendees / 120)));
+    const count = Math.min(10, Math.max(4, Math.round(e.attendees / 90)));
+    const past = isPastEvent(e);
+    const nearFull = e.capacity - e.attendees <= Math.max(10, e.capacity * 0.08);
     for (let i = 0; i < count; i++) {
-      rows.push({ name: NAMES[(seed + i * 3) % NAMES.length], event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-${1000 + seed + i}`, status: "Registered" });
+      const status = past ? (i % 6 === 5 ? "No-show" : "Checked in")
+        : (nearFull && i >= count - 2 ? "Waitlisted" : "Registered");
+      rows.push({ name: NAMES[(seed + i * 3) % NAMES.length], event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-${1000 + seed + i}`, status });
     }
     if (joined.includes(e.id)) {
-      rows.push({ name: `${(getSession() || DEMO_USER).name} (You)`, event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-YOU`, status: "Registered" });
+      rows.push({ name: `${(getSession() || DEMO_USER).name} (You)`, event: e.title, date: e.date, ticket: `EVOFY-${e.id.toUpperCase()}-YOU`, status: past ? "Checked in" : "Registered" });
     }
   });
-  return rows;
+  return rows.sort((a, b) => a.date.localeCompare(b.date));
 };
 
 function BarRow({ label, value, max, suffix }) {
@@ -990,6 +1146,14 @@ export function AnalyticsPage() {
     value: events.filter((e) => e.category === c).reduce((s, e) => s + e.attendees, 0),
   })).filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
   const topEvents = [...events].sort((a, b) => b.attendees - a.attendees).slice(0, 5);
+  const byMonth = Object.entries(events.reduce((acc, e) => {
+    const key = e.date.slice(0, 7);
+    acc[key] = (acc[key] || 0) + e.attendees;
+    return acc;
+  }, {})).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => ({
+    label: new Date(key + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }),
+    value,
+  }));
   const attendees = simulatedAttendees(events, state.joined);
   const kpis = [
     { label: "Total Events", value: events.length, icon: "🎫" },
@@ -998,6 +1162,8 @@ export function AnalyticsPage() {
     { label: "Average Rating", value: `${avgRating} ⭐`, icon: "📊" },
     { label: "Ticket Revenue (est.)", value: `₹${revenue.toLocaleString("en-IN")}`, icon: "💰" },
     { label: "Your Registrations", value: state.joined.length, icon: "🎟️" },
+    { label: "Upcoming Events", value: events.filter((e) => !isPastEvent(e)).length, icon: "📅" },
+    { label: "Communities", value: getCommunities().length, icon: "🌐" },
   ];
   const csvEscape = (v) => `"${String(v).replace(/"/g, '""')}"`;
   const exportAttendees = () => {
@@ -1018,7 +1184,7 @@ export function AnalyticsPage() {
       <Typography color="text.secondary" sx={{ mb: 3 }}>How events on Evofy are performing — registrations, ratings and revenue.</Typography>
       <Grid container spacing={3} sx={{ mb: 1 }}>
         {kpis.map((k) => (
-          <Grid item xs={6} md={4} lg={2} key={k.label}>
+          <Grid item xs={6} sm={4} md={3} key={k.label}>
             <Card sx={{ textAlign: "center", height: "100%", m: 0 }}>
               <CardContent>
                 <Typography sx={{ fontSize: 28 }}>{k.icon}</Typography>
@@ -1030,7 +1196,7 @@ export function AnalyticsPage() {
         ))}
       </Grid>
       <Grid container spacing={3}>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <Card sx={{ height: "100%", m: 0 }}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Registrations by Category</Typography>
@@ -1038,11 +1204,19 @@ export function AnalyticsPage() {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <Card sx={{ height: "100%", m: 0 }}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Top Events by Registrations</Typography>
               {topEvents.map((e) => <BarRow key={e.id} label={e.title} value={e.attendees} max={topEvents[0].attendees} />)}
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <Card sx={{ height: "100%", m: 0 }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Registrations by Month</Typography>
+              {byMonth.map((x) => <BarRow key={x.label} label={x.label} value={x.value} max={Math.max(...byMonth.map((m) => m.value))} />)}
             </CardContent>
           </Card>
         </Grid>
@@ -1051,9 +1225,9 @@ export function AnalyticsPage() {
         <Button variant="contained" onClick={exportAttendees}>Download Attendees CSV</Button>
         <Button variant="outlined" onClick={exportEvents}>Download Events CSV</Button>
       </Box>
-      <Typography variant="h6" sx={{ fontWeight: 800, mb: 1.5 }}>Attendees</Typography>
-      <Card sx={{ overflowX: "auto", p: 0, m: 0 }}>
-        <Table size="small">
+      <Typography variant="h6" sx={{ fontWeight: 800, mb: 1.5 }}>Attendees ({attendees.length} sample registrations)</Typography>
+      <Card sx={{ overflow: "auto", maxHeight: 540, p: 0, m: 0 }}>
+        <Table size="small" stickyHeader>
           <TableHead>
             <TableRow>
               <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
@@ -1068,7 +1242,7 @@ export function AnalyticsPage() {
               <TableRow key={i}>
                 <TableCell>{a.name}</TableCell><TableCell>{a.event}</TableCell>
                 <TableCell>{fmtDate(a.date)}</TableCell><TableCell>{a.ticket}</TableCell>
-                <TableCell><Chip label={a.status} size="small" color="success" /></TableCell>
+                <TableCell><Chip label={a.status} size="small" color={a.status === "Waitlisted" ? "warning" : a.status === "No-show" ? "default" : "success"} /></TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -1105,6 +1279,7 @@ export function CommunitiesPage() {
                 <Typography variant="body2" sx={{ mt: 1 }}>{c.about}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                   👥 {(c.members + (joinedComm.includes(c.name) ? 1 : 0)).toLocaleString("en-IN")} members
+                  {" · "}📅 {getEvents().filter((e) => e.organizer === c.name && !isPastEvent(e)).length} upcoming events
                 </Typography>
               </CardContent>
               <CardActions sx={{ px: 2, pb: 2 }}>
@@ -1164,11 +1339,13 @@ export const TechFeedPage = () => (
 
 /* ---------------- Admin dashboard ---------------- */
 
-const SIM_USERS = NAMES.slice(0, 10).map((name, i) => ({
+const SIM_USERS = NAMES.map((name, i) => ({
   name,
   email: name.toLowerCase().replace(/[^a-z ]/g, "").trim().replace(/\s+/g, ".") + "@example.com",
   role: i % 4 === 0 ? "Organiser" : "User",
-  joined: ["Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026", "Dec 2026"][i % 5],
+  joined: ["Jun 2026", "Jul 2026", "Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026", "Dec 2026"][i % 7],
+  registrations: 2 + ((i * 7) % 14),
+  community: COMMUNITIES[i % COMMUNITIES.length].name,
   simulated: true,
 }));
 
@@ -1221,21 +1398,28 @@ export function AdminPage() {
     { label: "Users", value: users.length, icon: "🧑‍🤝‍🧑" },
     { label: "Revenue (est.)", value: `₹${revenue.toLocaleString("en-IN")}`, icon: "💰" },
     { label: "Avg. Rating", value: `${avgRating} ⭐`, icon: "📊" },
+    { label: "Total Likes", value: events.reduce((sum, e) => sum + e.likes, 0).toLocaleString("en-IN"), icon: "❤️" },
+    { label: "Community Members", value: communities.reduce((sum, c) => sum + c.members, 0).toLocaleString("en-IN"), icon: "👥" },
   ];
   const byCategory = CATEGORIES.map((c) => ({
     label: c,
     events: events.filter((e) => e.category === c).length,
     value: events.filter((e) => e.category === c).reduce((sum, e) => sum + e.attendees, 0),
   })).filter((x) => x.events > 0).sort((a, b) => b.value - a.value);
+  const byMonth = Object.entries(events.reduce((acc, e) => {
+    const key = e.date.slice(0, 7);
+    acc[key] = acc[key] || { events: 0, value: 0 };
+    acc[key].events += 1;
+    acc[key].value += e.attendees;
+    return acc;
+  }, {})).sort(([a], [b]) => a.localeCompare(b)).map(([key, v]) => ({
+    label: `${new Date(key + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })} (${v.events} events)`,
+    value: v.value,
+  }));
   const filteredEvents = events.filter((e) =>
     (cat === "All" || e.category === cat) &&
     (e.title + e.venue + e.organizer + e.category).toLowerCase().includes(q.toLowerCase()));
-  const activity = [
-    ...load("evofy-activity", []),
-    { text: "HackMangaluru 2026 crossed 340 registrations", when: "1 hour ago" },
-    { text: "New community member joined DevMangaluru", when: "3 hours ago" },
-    { text: "Career Fair & Internship Expo was published", when: "Yesterday" },
-  ].slice(0, 8);
+  const activity = load("evofy-activity", []).slice(0, 10);
   const csvEscape = (v) => `"${String(v).replace(/"/g, '""')}"`;
   const exportCsv = (name, rows, label) => {
     download(name, rows.map((r) => r.map(csvEscape).join(",")).join("\n"), "text/csv");
@@ -1283,7 +1467,8 @@ export function AdminPage() {
     if (!window.confirm("Reset all demo data? Seeded events, communities and users will be restored, and locally created events, registrations, likes and comments will be cleared.")) return;
     ["evofy-created", "evofy-joined", "evofy-liked", "evofy-comments", "evofy-communities",
      "evofy-admin-hidden", "evofy-featured", "evofy-disabled-users", "evofy-deleted-communities",
-     "evofy-activity"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+     "evofy-activity", "evofy-seed-version"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+    migrateSeedData();
     toast("Demo data reset — everything restored ♻️");
     refresh();
   };
@@ -1307,7 +1492,7 @@ export function AdminPage() {
 
       <Grid container spacing={3} sx={{ mb: 1 }}>
         {kpis.map((k) => (
-          <Grid item xs={6} md={4} lg={2} key={k.label}>
+          <Grid item xs={6} sm={4} md={3} key={k.label}>
             <Card sx={{ textAlign: "center", height: "100%", m: 0 }}>
               <CardContent>
                 <Typography sx={{ fontSize: 28 }}>{k.icon}</Typography>
@@ -1320,7 +1505,7 @@ export function AdminPage() {
       </Grid>
 
       <Grid container spacing={3} sx={{ mt: 1 }}>
-        <Grid item xs={12} md={7}>
+        <Grid item xs={12} md={4}>
           <Card sx={{ height: "100%", m: 0 }}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Registrations by Category</Typography>
@@ -1331,7 +1516,18 @@ export function AdminPage() {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={5}>
+        <Grid item xs={12} md={4}>
+          <Card sx={{ height: "100%", m: 0 }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Registrations by Month</Typography>
+              {byMonth.map((x) => (
+                <BarRow key={x.label} label={x.label} value={x.value}
+                  max={Math.max(...byMonth.map((m) => m.value))} />
+              ))}
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={4}>
           <Card sx={{ height: "100%", m: 0 }}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Recent Activity</Typography>
@@ -1359,8 +1555,8 @@ export function AdminPage() {
           Download Events CSV
         </Button>
       </Box>
-      <Card sx={{ overflowX: "auto", p: 0, m: 0 }}>
-        <Table size="small" sx={{ minWidth: 860 }}>
+      <Card sx={{ overflow: "auto", maxHeight: 560, p: 0, m: 0 }}>
+        <Table size="small" stickyHeader sx={{ minWidth: 860 }}>
           <TableHead>
             <TableRow>
               {["Event", "Category", "Date", "Attendees", "Price", "Status", "Actions"].map((h) => (
@@ -1404,17 +1600,17 @@ export function AdminPage() {
       <Typography variant="h6" sx={{ fontWeight: 800, mt: 5, mb: 2 }}>🧑‍🤝‍🧑 Users Management</Typography>
       <Box sx={{ mb: 2 }}>
         <Button variant="outlined" onClick={() => exportCsv("evofy-admin-users.csv",
-          [["Name", "Email", "Role", "Joined", "Status"],
-           ...users.map((u) => [u.name, u.email, u.role, u.joined, disabledUsers.includes(u.email) ? "Disabled" : "Active"])],
+          [["Name", "Email", "Role", "Joined", "Registrations", "Community", "Status"],
+           ...users.map((u) => [u.name, u.email, u.role, u.joined, u.registrations || state.joined.length, u.community || "—", disabledUsers.includes(u.email) ? "Disabled" : "Active"])],
           "Users")}>
           Download Users CSV
         </Button>
       </Box>
-      <Card sx={{ overflowX: "auto", p: 0, m: 0 }}>
-        <Table size="small" sx={{ minWidth: 720 }}>
+      <Card sx={{ overflow: "auto", maxHeight: 540, p: 0, m: 0 }}>
+        <Table size="small" stickyHeader sx={{ minWidth: 860 }}>
           <TableHead>
             <TableRow>
-              {["User", "Email", "Role", "Joined", "Status", "Actions"].map((h) => (
+              {["User", "Email", "Role", "Joined", "Registrations", "Community", "Status", "Actions"].map((h) => (
                 <TableCell key={h} sx={{ fontWeight: 700 }}>{h}</TableCell>
               ))}
             </TableRow>
@@ -1435,6 +1631,8 @@ export function AdminPage() {
                   <TableCell>{u.email}</TableCell>
                   <TableCell><Chip label={u.role} size="small" color={u.role === "Admin" ? "warning" : "default"} /></TableCell>
                   <TableCell>{u.joined}</TableCell>
+                  <TableCell>{u.registrations || state.joined.length}</TableCell>
+                  <TableCell>{u.community || "—"}</TableCell>
                   <TableCell><Chip label={disabled ? "Disabled" : "Active"} size="small" color={disabled ? "error" : "success"} /></TableCell>
                   <TableCell>
                     {u.simulated ? (
